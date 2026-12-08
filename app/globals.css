@@ -1,26 +1,247 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-cormorant), var(--font-tiro), Georgia, serif;
+  --font-hand: var(--font-atma), var(--font-script), cursive;
+  --font-script: var(--font-script), var(--font-atma), cursive;
+  --font-sans: var(--font-hind), system-ui, -apple-system, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Outer Desktop Stage (displays phone card centered on warm linen desk) */
+.card-stage {
+  display: flex;
+  min-height: 100dvh;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  background-color: #d6c4a8;
+  background-image:
+    radial-gradient(1100px 760px at 50% 18%, rgba(246, 237, 220, 0.85), rgba(196, 174, 142, 0.92)),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 36px,
+      rgba(90, 56, 36, 0.025) 36px,
+      rgba(90, 56, 36, 0.025) 37px
+    );
+}
+
+/* Mobile-First 440px Keepsake Card Viewport */
+.card-viewport {
+  --paper: #f6eddc;
+  --paper-2: #efe3cd;
+  --ink: #4a1020;
+  --ink-2: #6e2433;
+  --muted: #6b4c44;
+  --gold: #a8823a;
+  --rose: #8e1f33;
+  --sage: #5c7159;
+  --border-paper: #dfcfb5;
+  --card-shadow: 0 12px 28px rgba(56, 22, 18, 0.18), 0 2px 6px rgba(56, 22, 18, 0.12);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100dvh;
+  margin: 0 auto;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  box-shadow: 0 24px 70px rgba(48, 20, 16, 0.36);
+}
+
+@media (min-width: 700px) {
+  .card-viewport {
+    width: 440px;
+    height: min(100dvh, 920px);
+    border-radius: 28px;
+    box-shadow:
+      0 26px 75px rgba(48, 20, 16, 0.38),
+      0 0 0 1px rgba(168, 130, 58, 0.25);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.card-scroll {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.card-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.card-scroll::-webkit-scrollbar-thumb {
+  background: rgba(168, 130, 58, 0.28);
+  border-radius: 9999px;
+}
+
+/* Paper grain & ruled stationery */
+.paper-texture {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(255, 252, 245, 0.7), transparent 52%),
+    radial-gradient(circle at 82% 86%, var(--paper-2), transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 28px,
+      rgba(110, 36, 51, 0.035) 28px,
+      rgba(110, 36, 51, 0.035) 29px
+    );
+}
+
+.stationery-ruled {
+  background-color: #fffcf5;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(168, 130, 58, 0.18) 31px,
+    rgba(168, 130, 58, 0.18) 32px
+  );
+  background-position: 0 14px;
+}
+
+/* Animations */
+@keyframes pullHintSlide {
+  0% {
+    transform: translateX(-22px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(36px);
+    opacity: 0;
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    transform: translateX(-50%) scaleY(1) rotate(-2deg);
+    opacity: 0.96;
+  }
+  25% {
+    transform: translateX(-50%) scaleY(1.08) scaleX(0.94) rotate(2deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(-50%) scaleY(0.93) scaleX(1.05) rotate(-1deg);
+    opacity: 0.9;
+  }
+  75% {
+    transform: translateX(-50%) scaleY(1.05) rotate(3deg);
+    opacity: 1;
+  }
+}
+
+@keyframes smokeRise {
+  0% {
+    transform: translate(-50%, 0) scale(0.7);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-35%, -26px) scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes tagSway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-20px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.58;
+  }
+  100% {
+    transform: translateY(960px) translateX(35px) rotate(300deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+.animate-pull-hint {
+  animation: pullHintSlide 2s ease-in-out infinite;
+}
+
+.animate-flicker {
+  animation: flicker 1.15s ease-in-out infinite;
+}
+
+.animate-smoke {
+  animation: smokeRise 1.2s ease-out forwards;
+}
+
+.animate-sway {
+  transform-origin: top center;
+  animation: tagSway 4.2s ease-in-out infinite;
+}
+
+.animate-petal {
+  animation: petalFall linear infinite;
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Chamfered luggage gift tag silhouette */
+.gift-tag-shape {
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 18px, 100% 100%, 0 100%, 0 18px);
+}
+
+/* Perforated vintage ticket notches */
+.ticket-notches {
+  mask-image:
+    radial-gradient(circle at 0 50%, transparent 10px, black 10.5px),
+    radial-gradient(circle at 100% 50%, transparent 10px, black 10.5px);
+  mask-composite: intersect;
+}
+
+.animate-confetti {
+  animation: confettiFall linear forwards;
 }
