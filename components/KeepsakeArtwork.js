@@ -5,6 +5,13 @@
  * bouquet, and memory scene illustrations using heritage palette CSS vars.
  */
 
+export function getRecipientInitial(config) {
+  const fromName = (config?.recipientName || "").trim().charAt(0);
+  if (fromName) return fromName.toUpperCase();
+  const fromConfig = (config?.waxInitials || "").trim().charAt(0);
+  return (fromConfig || "S").toUpperCase();
+}
+
 export function WaxSealSVG({ initial = "N", className = "w-20 h-20" }) {
   const letter = (initial || "N").slice(0, 2).toUpperCase();
   return (

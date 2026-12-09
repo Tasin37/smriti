@@ -161,14 +161,5 @@ export const DEFAULT_BIRTHDAY_CONFIG = {
     signature: "With love, Rahat",
   },
 
-  initialWishes: [
-    {
-      id: "wish-1",
-      author: "Nadia",
-      relation: "Best Friend",
-      mood: "✨",
-      message: "Wishing you the brightest, happiest 25th!",
-      createdAt: "Nov 2",
-    },
-  ],
+  initialWishes: [],
 };

@@ -121,7 +121,7 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
         <div className="text-center">
           <h3
             className="text-xl font-medium"
-            style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
+            style={{ fontFamily: "var(--font-display)", color: "var(--ink-on-light)" }}
           >
             Write a Reply Back
           </h3>
@@ -238,7 +238,7 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span>{wish.mood || "💌"}</span>
-                  <span className="text-sm font-semibold" style={{ color: "var(--ink)" }}>
+                  <span className="text-sm font-semibold" style={{ color: "var(--ink-on-light)" }}>
                     {wish.author}
                   </span>
                 </div>

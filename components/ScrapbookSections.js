@@ -15,6 +15,7 @@ import {
   WashiTapeSVG,
   WaxSealHalfSVG,
   WaxSealSVG,
+  getRecipientInitial,
 } from "./KeepsakeArtwork";
 
 function ScrollHint({ targetId, label = "Scroll down" }) {
@@ -117,7 +118,7 @@ export function TitleSection({ config }) {
 
       {/* Bottom Seal & Scroll Hint */}
       <div className="relative z-10 flex flex-col items-center">
-        <WaxSealSVG initial={config.waxInitials || config.recipientName[0]} className="w-16 h-16" />
+        <WaxSealSVG initial={getRecipientInitial(config)} className="w-16 h-16" />
         <ScrollHint targetId="sec-memories" />
       </div>
     </section>
@@ -143,79 +144,85 @@ export function MemoriesSection({ config, onSelectPhoto }) {
         </p>
       </header>
 
-      {/* Staggered 2x2 Scrapbook Spread */}
-      <div className="grid grid-cols-2 gap-4">
-        {config.polaroids.map((item, idx) => (
-          <button
-            key={item.id || idx}
-            type="button"
-            onClick={() => onSelectPhoto(item)}
-            style={{
-              backgroundColor: "#FFFDF8",
-              borderColor: "var(--border-paper)",
-              transform: `rotate(${item.rotation ?? (idx % 2 === 0 ? -3 : 2.5)}deg)`,
-              boxShadow: "var(--card-shadow)",
-            }}
-            className={`group relative flex flex-col rounded-sm border p-2 pb-3 text-left transition-transform duration-300 hover:z-10 hover:rotate-0 active:scale-95 focus:outline-none cursor-pointer ${
-              idx % 2 === 1 ? "mt-6" : ""
-            }`}
-          >
-            {idx === 0 ? (
-              <div className="pointer-events-none absolute -top-4 left-3 z-10 -rotate-12">
-                <PaperclipSVG className="w-5 h-9" />
-              </div>
-            ) : (
-              <div className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-3">
-                <WashiTapeSVG
-                  variant={idx % 2 === 0 ? "rose" : "gold"}
-                  className="w-14 h-4"
-                />
-              </div>
-            )}
-
-            <div
-              className="relative aspect-[4/3] w-full overflow-hidden border"
-              style={{ borderColor: "var(--border-paper)" }}
+      {/* Staggered Scrapbook Spread */}
+      {config.polaroids?.length ? (
+        <div
+          className={`grid gap-4 ${
+            config.polaroids.length === 1 ? "grid-cols-1 max-w-[205px] mx-auto" : "grid-cols-2"
+          }`}
+        >
+          {config.polaroids.map((item, idx) => (
+            <button
+              key={item.id || idx}
+              type="button"
+              onClick={() => onSelectPhoto(item)}
+              style={{
+                backgroundColor: "#FFFDF8",
+                borderColor: "var(--border-paper)",
+                transform: `rotate(${item.rotation ?? (idx % 2 === 0 ? -3 : 2.5)}deg)`,
+                boxShadow: "var(--card-shadow)",
+              }}
+              className={`group relative flex flex-col rounded-sm border p-2 pb-3 text-left transition-transform duration-300 hover:z-10 hover:rotate-0 active:scale-95 focus:outline-none cursor-pointer ${
+                config.polaroids.length > 1 && idx % 2 === 1 ? "mt-6" : ""
+              }`}
             >
-              {item.imageUrl ? (
-                <Image
-                  src={item.imageUrl}
-                  alt={item.title}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
+              {idx === 0 ? (
+                <div className="pointer-events-none absolute -top-4 left-3 z-10 -rotate-12">
+                  <PaperclipSVG className="w-5 h-9" />
+                </div>
               ) : (
-                <PolaroidIllustrationSVG type={item.illustration} />
+                <div className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-3">
+                  <WashiTapeSVG
+                    variant={idx % 2 === 0 ? "rose" : "gold"}
+                    className="w-14 h-4"
+                  />
+                </div>
               )}
-              <div
-                className="pointer-events-none absolute inset-0"
-                style={{ boxShadow: "inset 0 0 12px rgba(40,15,10,0.16)" }}
-              />
-            </div>
 
-            <div className="mt-2 flex items-end justify-between gap-1 px-0.5">
-              <div className="min-w-0">
-                <p
-                  className="truncate text-sm leading-snug"
-                  style={{ fontFamily: "var(--font-hand)", color: "var(--ink)" }}
-                >
-                  {item.title}
-                </p>
-                <p className="text-[10px]" style={{ color: "var(--muted)" }}>
-                  {item.date}
-                </p>
-              </div>
-              <span
-                className="font-mono text-[9px] opacity-50"
-                style={{ color: "var(--muted)" }}
+              <div
+                className="relative aspect-[4/3] w-full overflow-hidden border"
+                style={{ borderColor: "var(--border-paper)" }}
               >
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-            </div>
-          </button>
-        ))}
-      </div>
+                {item.imageUrl ? (
+                  <Image
+                    src={item.imageUrl}
+                    alt={item.title}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                ) : (
+                  <PolaroidIllustrationSVG type={item.illustration} />
+                )}
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{ boxShadow: "inset 0 0 12px rgba(40,15,10,0.16)" }}
+                />
+              </div>
+
+              <div className="mt-2 flex items-end justify-between gap-1 px-0.5">
+                <div className="min-w-0">
+                  <p
+                    className="truncate text-sm leading-snug"
+                    style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
+                  >
+                    {item.title}
+                  </p>
+                  <p className="text-[10px]" style={{ color: "var(--muted)" }}>
+                    {item.date}
+                  </p>
+                </div>
+                <span
+                  className="font-mono text-[9px] opacity-50"
+                  style={{ color: "var(--muted)" }}
+                >
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {/* Vintage Postal Milestone Card */}
       {config.milestoneCount ? (
@@ -321,7 +328,7 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
                 {sealState === "sealed" ? (
                   <span className="transition-transform duration-300 group-hover:scale-110 group-active:scale-95">
                     <WaxSealSVG
-                      initial={config.waxInitials || config.recipientName[0]}
+                      initial={getRecipientInitial(config)}
                       className="w-20 h-20"
                     />
                   </span>
@@ -337,7 +344,7 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
                 )}
                 <span
                   className="text-xl"
-                  style={{ fontFamily: "var(--font-hand)", color: "var(--ink)" }}
+                  style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
                 >
                   {sealState === "breaking" ? "Unfolding letter..." : config.letter.sealHint}
                 </span>
@@ -363,7 +370,7 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
           >
             <span
               className="text-lg font-medium italic"
-              style={{ fontFamily: "var(--font-display)", color: "var(--rose)" }}
+              style={{ fontFamily: "var(--font-display)", color: "var(--rose-on-light)" }}
             >
               {config.letter.salutation}
             </span>
@@ -372,7 +379,7 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
 
           <div
             className="relative z-10 space-y-4 text-[17px] leading-[1.8]"
-            style={{ fontFamily: "var(--font-hand)", color: "var(--ink)" }}
+            style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
           >
             {(config.letter.paragraphs || []).map((p, idx) => (
               <p key={idx}>{p}</p>
@@ -380,12 +387,12 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
           </div>
 
           <div className="relative z-10 mt-6 pt-2 text-right">
-            <p className="text-sm italic" style={{ color: "var(--muted)" }}>
+            <p className="text-sm italic" style={{ color: "var(--muted-on-light)" }}>
               {config.letter.closing}
             </p>
             <p
               className="mt-1 text-3xl"
-              style={{ fontFamily: "var(--font-script)", color: "var(--rose)" }}
+              style={{ fontFamily: "var(--font-script)", color: "var(--rose-on-light)" }}
             >
               {config.letter.signature}
             </p>
@@ -402,39 +409,53 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
           >
             A few more envelopes...
           </p>
-          <div className="grid grid-cols-3 gap-2.5">
-            {config.openWhenEnvelopes.map((env, idx) => (
-              <button
-                key={env.id || idx}
-                type="button"
-                onClick={() => onSelectMiniEnvelope(env)}
-                style={{
-                  backgroundColor: "var(--paper-2)",
-                  borderColor: "var(--border-paper)",
-                  transform: `rotate(${idx === 0 ? -3 : idx === 1 ? 1.5 : 3.5}deg)`,
-                  boxShadow: "var(--card-shadow)",
-                }}
-                className="relative flex flex-col items-center justify-between overflow-hidden rounded-xl border px-2 pt-5 pb-3.5 text-center transition-transform hover:rotate-0 active:scale-95 cursor-pointer"
-              >
-                {/* Mini envelope flap */}
-                <div
-                  className="pointer-events-none absolute inset-x-0 top-0 h-7"
+          <div
+            className={`grid gap-2.5 ${
+              config.openWhenEnvelopes.length === 1
+                ? "grid-cols-1 max-w-[150px] mx-auto"
+                : config.openWhenEnvelopes.length === 2
+                ? "grid-cols-2 max-w-[290px] mx-auto"
+                : "grid-cols-3"
+            }`}
+          >
+            {config.openWhenEnvelopes.map((env, idx) => {
+              const angles = [-3, 1.5, 3.5, -2, 2.5, -1.5];
+              return (
+                <button
+                  key={env.id || idx}
+                  type="button"
+                  onClick={() => onSelectMiniEnvelope(env)}
                   style={{
-                    backgroundColor: "#E4D3B6",
-                    clipPath: "polygon(0 0, 100% 0, 50% 100%)",
+                    backgroundColor: "var(--paper-2)",
+                    borderColor: "var(--border-paper)",
+                    transform: `rotate(${angles[idx % angles.length]}deg)`,
+                    boxShadow: "var(--card-shadow)",
                   }}
-                />
-                <div className="relative z-10">
-                  <WaxSealSVG initial={config.waxInitials || "S"} className="w-8 h-8" />
-                </div>
-                <span
-                  className="relative z-10 mt-2 text-[11px] leading-tight font-medium"
-                  style={{ color: "var(--ink)" }}
+                  className="relative flex flex-col items-center justify-between overflow-hidden rounded-xl border px-2 pt-5 pb-3.5 text-center transition-transform hover:rotate-0 active:scale-95 cursor-pointer"
                 >
-                  {env.label}
-                </span>
-              </button>
-            ))}
+                  {/* Mini envelope flap */}
+                  <div
+                    className="pointer-events-none absolute inset-x-0 top-0 h-7"
+                    style={{
+                      backgroundColor: "#E4D3B6",
+                      clipPath: "polygon(0 0, 100% 0, 50% 100%)",
+                    }}
+                  />
+                  <div className="relative z-10">
+                    <WaxSealSVG
+                      initial={getRecipientInitial(config)}
+                      className="w-8 h-8"
+                    />
+                  </div>
+                  <span
+                    className="relative z-10 mt-2 text-[11px] leading-tight font-medium"
+                    style={{ color: "var(--ink-on-light)" }}
+                  >
+                    {env.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : null}
@@ -449,13 +470,19 @@ export function HangingNotesSection({ notes = [] }) {
   const [activeId, setActiveId] = useState(null);
   if (!notes.length) return null;
 
-  const firstRow = notes.slice(0, 2);
-  const secondRow = notes.slice(2, 4);
+  const rows = [];
+  for (let i = 0; i < notes.length; i += 2) {
+    rows.push(notes.slice(i, i + 2));
+  }
 
   const renderRow = (rowNotes, rowIndex) => (
     <div key={rowIndex} className="relative pt-2">
       <DrapeRibbonSVG className="w-full h-6" />
-      <div className="grid grid-cols-2 gap-3.5 px-1 -mt-3">
+      <div
+        className={`grid gap-3.5 px-1 -mt-3 ${
+          rowNotes.length === 1 ? "grid-cols-1 max-w-[190px] mx-auto" : "grid-cols-2"
+        }`}
+      >
         {rowNotes.map((note, idx) => {
           const isSelected = activeId === note.id;
           return (
@@ -481,13 +508,13 @@ export function HangingNotesSection({ notes = [] }) {
               />
               <h3
                 className="text-base font-medium"
-                style={{ fontFamily: "var(--font-display)", color: "var(--rose)" }}
+                style={{ fontFamily: "var(--font-display)", color: "var(--rose-on-light)" }}
               >
                 {note.title}
               </h3>
               <p
                 className="mt-1.5 text-sm leading-snug"
-                style={{ fontFamily: "var(--font-hand)", color: "var(--ink)" }}
+                style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
               >
                 {note.body}
               </p>
@@ -516,8 +543,7 @@ export function HangingNotesSection({ notes = [] }) {
       </header>
 
       <div className="space-y-8">
-        {renderRow(firstRow, 0)}
-        {secondRow.length > 0 ? renderRow(secondRow, 1) : null}
+        {rows.map((rowNotes, idx) => renderRow(rowNotes, idx))}
       </div>
 
       <ScrollHint targetId="sec-gifts" />
@@ -584,7 +610,7 @@ export function GiftsSection({ tickets = [], onReveal }) {
                 </div>
                 <h3
                   className="mt-1.5 text-xl font-medium"
-                  style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
+                  style={{ fontFamily: "var(--font-display)", color: "var(--ink-on-light)" }}
                 >
                   {ticket.title}
                 </h3>

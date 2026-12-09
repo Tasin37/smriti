@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { musicBox } from "@/lib/musicBox";
-import { CornerFiligreeSVG, RibbonBowSVG, WaxSealSVG } from "./KeepsakeArtwork";
+import { CornerFiligreeSVG, RibbonBowSVG, WaxSealSVG, getRecipientInitial } from "./KeepsakeArtwork";
 
 /**
  * 2-Stage Intro Overlay inside the 440px phone card:
@@ -184,7 +184,7 @@ export default function IntroStage({ config, onStartMusic, onComplete }) {
           >
             <RibbonBowSVG className="w-36 h-24 drop-shadow-md" />
             <div className="-mt-4">
-              <WaxSealSVG initial={config.waxInitials || config.recipientName[0]} className="w-16 h-16" />
+              <WaxSealSVG initial={getRecipientInitial(config)} className="w-16 h-16" />
             </div>
           </div>
 
@@ -237,7 +237,7 @@ export default function IntroStage({ config, onStartMusic, onComplete }) {
         >
           <p
             className="text-3xl font-medium"
-            style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
+            style={{ fontFamily: "var(--font-display)", color: "var(--ink-on-light)" }}
           >
             {config.candleStage.heading}
           </p>
@@ -315,7 +315,7 @@ export default function IntroStage({ config, onStartMusic, onComplete }) {
 
           <p
             className="mt-4 text-center text-lg"
-            style={{ fontFamily: "var(--font-hand)", color: "var(--ink)" }}
+            style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
           >
             {candlesLit ? config.candleStage.tapHint : config.candleStage.wishSuccess}
           </p>

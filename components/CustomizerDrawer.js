@@ -61,6 +61,30 @@ export default function CustomizerDrawer({
     onChangeConfig({ ...config, polaroids: next });
   };
 
+  const addPolaroid = () => {
+    const current = config.polaroids || [];
+    if (current.length >= 8) return;
+    const illustrations = ["sunset", "stars", "coffee", "garden"];
+    const next = [
+      ...current,
+      {
+        id: `mem-${Date.now()}`,
+        title: "New Memory",
+        date: config.formattedDate || "Today",
+        caption: "Write the story behind this moment.",
+        illustration: illustrations[current.length % illustrations.length],
+        imageUrl: "",
+        rotation: current.length % 2 === 0 ? -2.5 : 2.5,
+      },
+    ];
+    onChangeConfig({ ...config, polaroids: next });
+  };
+
+  const removePolaroid = (index) => {
+    const next = (config.polaroids || []).filter((_, idx) => idx !== index);
+    onChangeConfig({ ...config, polaroids: next });
+  };
+
   const handlePhotoUpload = async (index, event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -110,11 +134,79 @@ export default function CustomizerDrawer({
     onChangeConfig({ ...config, giftTickets: next });
   };
 
+  const addGiftTicket = () => {
+    const current = config.giftTickets || [];
+    if (current.length >= 6) return;
+    const next = [
+      ...current,
+      {
+        id: `gt-${Date.now()}`,
+        title: "Special Birthday Treat",
+        subtitle: "Redeemable whenever you wish",
+        stickerText: "Peel to reveal →",
+      },
+    ];
+    onChangeConfig({ ...config, giftTickets: next });
+  };
+
+  const removeGiftTicket = (index) => {
+    const next = (config.giftTickets || []).filter((_, idx) => idx !== index);
+    onChangeConfig({ ...config, giftTickets: next });
+  };
+
   const updateHangingNote = (index, key, value) => {
     const next = config.hangingNotes.map((item, idx) =>
       idx === index ? { ...item, [key]: value } : item
     );
     onChangeConfig({ ...config, hangingNotes: next });
+  };
+
+  const addHangingNote = () => {
+    const current = config.hangingNotes || [];
+    if (current.length >= 6) return;
+    const variants = ["tag1", "tag3", "tag2"];
+    const next = [
+      ...current,
+      {
+        id: `hn-${Date.now()}`,
+        title: "Warm Wish",
+        body: "Another wish for your happiest year ahead.",
+        variant: variants[current.length % variants.length],
+      },
+    ];
+    onChangeConfig({ ...config, hangingNotes: next });
+  };
+
+  const removeHangingNote = (index) => {
+    const next = (config.hangingNotes || []).filter((_, idx) => idx !== index);
+    onChangeConfig({ ...config, hangingNotes: next });
+  };
+
+  const updateMiniEnvelope = (index, key, value) => {
+    const next = (config.openWhenEnvelopes || []).map((item, idx) =>
+      idx === index ? { ...item, [key]: value } : item
+    );
+    onChangeConfig({ ...config, openWhenEnvelopes: next });
+  };
+
+  const addMiniEnvelope = () => {
+    const current = config.openWhenEnvelopes || [];
+    if (current.length >= 6) return;
+    const next = [
+      ...current,
+      {
+        id: `ow-${Date.now()}`,
+        label: "Open when you smile",
+        title: "A Little Reminder",
+        message: "Write a warm secret note here for them to open whenever they need it.",
+      },
+    ];
+    onChangeConfig({ ...config, openWhenEnvelopes: next });
+  };
+
+  const removeMiniEnvelope = (index) => {
+    const next = (config.openWhenEnvelopes || []).filter((_, idx) => idx !== index);
+    onChangeConfig({ ...config, openWhenEnvelopes: next });
   };
 
   const buildShareUrl = () => {
@@ -177,7 +269,7 @@ export default function CustomizerDrawer({
   const inputStyle = {
     borderColor: "var(--border-paper)",
     backgroundColor: "#FFFDF8",
-    color: "var(--ink)",
+    color: "var(--ink-on-light)",
   };
 
   const currentMusic = config.music || DEFAULT_BIRTHDAY_CONFIG.music;
@@ -192,7 +284,7 @@ export default function CustomizerDrawer({
       aria-label="Customize Birthday Keepsake"
     >
       <aside
-        className="flex h-full w-full max-w-[440px] flex-col border-l shadow-2xl"
+        className="customizer-studio flex h-full w-full max-w-[440px] flex-col border-l shadow-2xl"
         style={{
           backgroundColor: "var(--paper)",
           borderColor: "var(--border-paper)",
@@ -241,7 +333,7 @@ export default function CustomizerDrawer({
               onClick={() => setActiveTab(tab.id)}
               className="rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer"
               style={{
-                backgroundColor: activeTab === tab.id ? "var(--rose)" : "transparent",
+                backgroundColor: activeTab === tab.id ? "var(--rose-strong)" : "transparent",
                 color: activeTab === tab.id ? "#ffffff" : "var(--ink-2)",
               }}
             >
@@ -294,9 +386,11 @@ export default function CustomizerDrawer({
                     value={config.recipientName}
                     onChange={(e) => {
                       const val = e.target.value;
+                      const initial = val.trim().charAt(0).toUpperCase() || "S";
                       onChangeConfig({
                         ...config,
                         recipientName: val,
+                        waxInitials: initial,
                         cover: { ...config.cover, forText: `For ${val}` },
                       });
                     }}
@@ -315,6 +409,10 @@ export default function CustomizerDrawer({
                         ...config,
                         senderName: val,
                         fromLine: `From ${val}`,
+                        endNote: {
+                          ...config.endNote,
+                          signature: `With love, ${val}`,
+                        },
                       });
                     }}
                     className="w-full rounded-xl border px-3 py-2 text-sm"
@@ -427,20 +525,125 @@ export default function CustomizerDrawer({
                   />
                 </div>
               </div>
+
+              {/* Open When Mini Envelopes */}
+              <div className="border-t pt-4 space-y-3" style={{ borderColor: "var(--border-paper)" }}>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
+                      Open When Envelopes
+                    </p>
+                    <p className="text-[11px]" style={{ color: "var(--muted)" }}>
+                      Customize the mini sealed envelopes below the letter
+                    </p>
+                  </div>
+                  {(config.openWhenEnvelopes || []).length < 6 ? (
+                    <button
+                      type="button"
+                      onClick={addMiniEnvelope}
+                      className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-medium cursor-pointer"
+                      style={{
+                        borderColor: "var(--gold)",
+                        backgroundColor: "#FFFDF8",
+                        color: "var(--ink-on-light)",
+                      }}
+                    >
+                      + Add
+                    </button>
+                  ) : null}
+                </div>
+
+                {(config.openWhenEnvelopes || []).map((env, idx) => (
+                  <div
+                    key={env.id || idx}
+                    className="rounded-xl border p-3 space-y-2"
+                    style={{ borderColor: "var(--border-paper)", backgroundColor: "var(--paper-2)" }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium" style={{ color: "var(--muted)" }}>
+                        Envelope #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeMiniEnvelope(idx)}
+                        className="text-[11px] underline cursor-pointer"
+                        style={{ color: "var(--rose)" }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={env.label}
+                      onChange={(e) => updateMiniEnvelope(idx, "label", e.target.value)}
+                      placeholder="Front label (e.g. Open when you feel low)"
+                      className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
+                      style={inputStyle}
+                    />
+                    <input
+                      type="text"
+                      value={env.title}
+                      onChange={(e) => updateMiniEnvelope(idx, "title", e.target.value)}
+                      placeholder="Note heading inside"
+                      className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
+                      style={inputStyle}
+                    />
+                    <textarea
+                      rows={2}
+                      value={env.message}
+                      onChange={(e) => updateMiniEnvelope(idx, "message", e.target.value)}
+                      placeholder="Hidden message inside the envelope..."
+                      className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
+                      style={inputStyle}
+                    />
+                  </div>
+                ))}
+              </div>
             </>
           ) : null}
 
           {activeTab === "memories" ? (
             <div className="space-y-4">
-              <p className="text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
-                Upload a photo directly from your phone/computer (auto-compressed for mobile) or paste an image URL.
-              </p>
-              {config.polaroids.map((item, idx) => (
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
+                  Upload photos (auto-compressed) or paste an image URL.
+                </p>
+                {(config.polaroids || []).length < 8 ? (
+                  <button
+                    type="button"
+                    onClick={addPolaroid}
+                    className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-medium cursor-pointer"
+                    style={{
+                      borderColor: "var(--gold)",
+                      backgroundColor: "#FFFDF8",
+                      color: "var(--ink-on-light)",
+                    }}
+                  >
+                    + Add
+                  </button>
+                ) : null}
+              </div>
+
+              {(config.polaroids || []).map((item, idx) => (
                 <div
                   key={item.id || idx}
                   className="rounded-xl border p-3.5 space-y-2.5"
                   style={{ borderColor: "var(--border-paper)", backgroundColor: "var(--paper-2)" }}
                 >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium" style={{ color: "var(--muted)" }}>
+                      Photo #{idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removePolaroid(idx)}
+                      className="text-[11px] underline cursor-pointer"
+                      style={{ color: "var(--rose)" }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+
                   <div className="flex items-center gap-3">
                     <div
                       className="relative h-14 w-16 shrink-0 overflow-hidden rounded-md border"
@@ -456,7 +659,7 @@ export default function CustomizerDrawer({
                     <div className="flex flex-1 flex-wrap items-center gap-2">
                       <label
                         className="inline-flex cursor-pointer items-center rounded-full px-3 py-1.5 text-xs font-medium text-white shadow-xs"
-                        style={{ backgroundColor: "var(--rose)" }}
+                        style={{ backgroundColor: "var(--rose-strong)" }}
                       >
                         Upload Photo
                         <input
@@ -478,10 +681,10 @@ export default function CustomizerDrawer({
                           style={{
                             borderColor: "var(--border-paper)",
                             backgroundColor: "#FFFDF8",
-                            color: "var(--muted)",
+                            color: "var(--ink-on-light)",
                           }}
                         >
-                          Remove
+                          Clear Image
                         </button>
                       ) : null}
 
@@ -549,8 +752,8 @@ export default function CustomizerDrawer({
                     className="shrink-0 rounded-full border px-3 py-1 text-xs font-medium cursor-pointer"
                     style={{
                       borderColor: "var(--rose)",
-                      backgroundColor: musicPlaying ? "var(--rose)" : "#FFFDF8",
-                      color: musicPlaying ? "#ffffff" : "var(--rose)",
+                      backgroundColor: musicPlaying ? "var(--rose-strong)" : "#FFFDF8",
+                      color: musicPlaying ? "#ffffff" : "var(--rose-on-light)",
                     }}
                   >
                     {musicPlaying ? "Stop Preview" : "♪ Preview"}
@@ -570,18 +773,22 @@ export default function CustomizerDrawer({
                       style={{
                         borderColor: selected ? "var(--rose)" : "var(--border-paper)",
                         backgroundColor: selected ? "#FFFDF8" : "var(--paper-2)",
+                        color: selected ? "var(--ink-on-light)" : "var(--ink)",
                       }}
                     >
                       <div>
                         <p className="text-sm font-medium">{track.name}</p>
-                        <p className="text-[11px]" style={{ color: "var(--muted)" }}>
+                        <p
+                          className="text-[11px]"
+                          style={{ color: selected ? "var(--muted-on-light)" : "var(--muted)" }}
+                        >
                           {track.subtitle}
                         </p>
                       </div>
                       <span
                         className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
                         style={{
-                          backgroundColor: selected ? "var(--rose)" : "transparent",
+                          backgroundColor: selected ? "var(--rose-strong)" : "transparent",
                           color: selected ? "#ffffff" : "var(--muted)",
                           border: selected ? "none" : "1px solid var(--border-paper)",
                         }}
@@ -600,12 +807,22 @@ export default function CustomizerDrawer({
                       currentMusic.preset === "custom-audio" ? "var(--rose)" : "var(--border-paper)",
                     backgroundColor:
                       currentMusic.preset === "custom-audio" ? "#FFFDF8" : "var(--paper-2)",
+                    color:
+                      currentMusic.preset === "custom-audio" ? "var(--ink-on-light)" : "var(--ink)",
                   }}
                 >
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-medium">Custom Song / Audio</p>
-                      <p className="text-[11px]" style={{ color: "var(--muted)" }}>
+                      <p
+                        className="text-[11px]"
+                        style={{
+                          color:
+                            currentMusic.preset === "custom-audio"
+                              ? "var(--muted-on-light)"
+                              : "var(--muted)",
+                        }}
+                      >
                         Paste YouTube, Google Drive, Dropbox, MP3 link, or upload audio
                       </p>
                     </div>
@@ -615,7 +832,9 @@ export default function CustomizerDrawer({
                       className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider cursor-pointer"
                       style={{
                         backgroundColor:
-                          currentMusic.preset === "custom-audio" ? "var(--rose)" : "transparent",
+                          currentMusic.preset === "custom-audio"
+                            ? "var(--rose-strong)"
+                            : "transparent",
                         color: currentMusic.preset === "custom-audio" ? "#ffffff" : "var(--muted)",
                         border:
                           currentMusic.preset === "custom-audio"
@@ -644,7 +863,15 @@ export default function CustomizerDrawer({
 
                   {/* Live URL Detection Badge */}
                   {currentMusic.customUrl && !currentMusic.customUrl.startsWith("data:") ? (
-                    <p className="text-[11px] font-medium" style={{ color: "var(--sage)" }}>
+                    <p
+                      className="text-[11px] font-medium"
+                      style={{
+                        color:
+                          currentMusic.preset === "custom-audio"
+                            ? "var(--sage-on-light)"
+                            : "var(--sage)",
+                      }}
+                    >
                       Detected: {resolveCustomAudio(currentMusic.customUrl).label}
                     </p>
                   ) : null}
@@ -658,7 +885,7 @@ export default function CustomizerDrawer({
                           onPlayMusic();
                         }}
                         className="rounded-full px-3.5 py-1.5 text-xs font-medium text-white shadow-xs cursor-pointer"
-                        style={{ backgroundColor: "var(--rose)" }}
+                        style={{ backgroundColor: "var(--rose-strong)" }}
                       >
                         ▶ Play Link
                       </button>
@@ -669,7 +896,7 @@ export default function CustomizerDrawer({
                       style={{
                         borderColor: "var(--gold)",
                         backgroundColor: "#FFFDF8",
-                        color: "var(--ink)",
+                        color: "var(--ink-on-light)",
                       }}
                     >
                       Upload Audio Clip
@@ -689,7 +916,13 @@ export default function CustomizerDrawer({
                           setAudioNote("");
                         }}
                         className="rounded-full border px-2.5 py-1 text-[11px] cursor-pointer"
-                        style={{ borderColor: "var(--border-paper)", color: "var(--muted)" }}
+                        style={{
+                          borderColor: "var(--border-paper)",
+                          color:
+                            currentMusic.preset === "custom-audio"
+                              ? "var(--muted-on-light)"
+                              : "var(--muted)",
+                        }}
                       >
                         Clear Audio
                       </button>
@@ -697,13 +930,24 @@ export default function CustomizerDrawer({
                   </div>
 
                   {musicError ? (
-                    <p className="text-[11px] leading-relaxed font-medium" style={{ color: "var(--rose)" }}>
+                    <p
+                      className="text-[11px] leading-relaxed font-medium"
+                      style={{ color: "var(--rose-on-light)" }}
+                    >
                       {musicError}
                     </p>
                   ) : null}
 
                   {audioNote ? (
-                    <p className="text-[11px] leading-relaxed" style={{ color: "var(--sage)" }}>
+                    <p
+                      className="text-[11px] leading-relaxed"
+                      style={{
+                        color:
+                          currentMusic.preset === "custom-audio"
+                            ? "var(--sage-on-light)"
+                            : "var(--sage)",
+                      }}
+                    >
                       {audioNote}
                     </p>
                   ) : null}
@@ -715,19 +959,49 @@ export default function CustomizerDrawer({
           {activeTab === "gifts" ? (
             <div className="space-y-5">
               <div className="space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
-                  Hanging Notes
-                </p>
-                {config.hangingNotes.map((note, idx) => (
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
+                    Hanging Notes
+                  </p>
+                  {(config.hangingNotes || []).length < 6 ? (
+                    <button
+                      type="button"
+                      onClick={addHangingNote}
+                      className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-medium cursor-pointer"
+                      style={{
+                        borderColor: "var(--gold)",
+                        backgroundColor: "#FFFDF8",
+                        color: "var(--ink-on-light)",
+                      }}
+                    >
+                      + Add
+                    </button>
+                  ) : null}
+                </div>
+                {(config.hangingNotes || []).map((note, idx) => (
                   <div
                     key={note.id || idx}
                     className="rounded-xl border p-3 space-y-2"
                     style={{ borderColor: "var(--border-paper)", backgroundColor: "var(--paper-2)" }}
                   >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium" style={{ color: "var(--muted)" }}>
+                        Note #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeHangingNote(idx)}
+                        className="text-[11px] underline cursor-pointer"
+                        style={{ color: "var(--rose)" }}
+                      >
+                        Remove
+                      </button>
+                    </div>
                     <input
                       type="text"
                       value={note.title}
                       onChange={(e) => updateHangingNote(idx, "title", e.target.value)}
+                      placeholder="Note title"
                       className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
                       style={inputStyle}
                     />
@@ -735,6 +1009,7 @@ export default function CustomizerDrawer({
                       rows={2}
                       value={note.body}
                       onChange={(e) => updateHangingNote(idx, "body", e.target.value)}
+                      placeholder="Wish message..."
                       className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
                       style={inputStyle}
                     />
@@ -742,20 +1017,50 @@ export default function CustomizerDrawer({
                 ))}
               </div>
 
-              <div className="space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
-                  Peel-to-Reveal Gift Tickets
-                </p>
-                {config.giftTickets.map((ticket, idx) => (
+              <div className="border-t pt-4 space-y-3" style={{ borderColor: "var(--border-paper)" }}>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
+                    Peel-to-Reveal Gift Tickets
+                  </p>
+                  {(config.giftTickets || []).length < 6 ? (
+                    <button
+                      type="button"
+                      onClick={addGiftTicket}
+                      className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-medium cursor-pointer"
+                      style={{
+                        borderColor: "var(--gold)",
+                        backgroundColor: "#FFFDF8",
+                        color: "var(--ink-on-light)",
+                      }}
+                    >
+                      + Add
+                    </button>
+                  ) : null}
+                </div>
+                {(config.giftTickets || []).map((ticket, idx) => (
                   <div
                     key={ticket.id || idx}
                     className="rounded-xl border p-3 space-y-2"
                     style={{ borderColor: "var(--border-paper)", backgroundColor: "var(--paper-2)" }}
                   >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium" style={{ color: "var(--muted)" }}>
+                        Ticket #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeGiftTicket(idx)}
+                        className="text-[11px] underline cursor-pointer"
+                        style={{ color: "var(--rose)" }}
+                      >
+                        Remove
+                      </button>
+                    </div>
                     <input
                       type="text"
                       value={ticket.title}
                       onChange={(e) => updateGiftTicket(idx, "title", e.target.value)}
+                      placeholder="Gift title"
                       className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
                       style={inputStyle}
                     />
@@ -763,6 +1068,7 @@ export default function CustomizerDrawer({
                       type="text"
                       value={ticket.subtitle}
                       onChange={(e) => updateGiftTicket(idx, "subtitle", e.target.value)}
+                      placeholder="Gift subtitle / note"
                       className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
                       style={inputStyle}
                     />
@@ -783,7 +1089,7 @@ export default function CustomizerDrawer({
               type="button"
               onClick={() => handleNativeOrWhatsAppShare("whatsapp")}
               className="min-h-[42px] rounded-full py-2 text-xs font-medium text-white shadow-xs cursor-pointer"
-              style={{ backgroundColor: "var(--sage)" }}
+              style={{ backgroundColor: "var(--sage-strong)" }}
             >
               Share on WhatsApp
             </button>
@@ -791,7 +1097,7 @@ export default function CustomizerDrawer({
               type="button"
               onClick={() => handleNativeOrWhatsAppShare("native")}
               className="min-h-[42px] rounded-full py-2 text-xs font-medium text-white shadow-xs cursor-pointer"
-              style={{ backgroundColor: "var(--rose)" }}
+              style={{ backgroundColor: "var(--rose-strong)" }}
             >
               Share / Send Card
             </button>
@@ -804,7 +1110,7 @@ export default function CustomizerDrawer({
             style={{
               borderColor: "var(--gold)",
               backgroundColor: "#FFFDF8",
-              color: "var(--ink)",
+              color: "var(--ink-on-light)",
             }}
           >
             {copiedLink ? "Mobile Card Link Copied!" : "Copy Shareable Card Link"}

@@ -82,6 +82,12 @@
   border-radius: 9999px;
 }
 
+.customizer-studio input::placeholder,
+.customizer-studio textarea::placeholder {
+  color: var(--muted-on-light);
+  opacity: 1;
+}
+
 /* Paper grain & ruled stationery */
 .paper-texture {
   background-color: var(--paper);

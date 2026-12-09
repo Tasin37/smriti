@@ -9,7 +9,7 @@ import { getTheme } from "@/lib/themes";
 import ConfettiBurst from "./ConfettiBurst";
 import CustomizerDrawer from "./CustomizerDrawer";
 import IntroStage from "./IntroStage";
-import { PolaroidIllustrationSVG, WaxSealSVG } from "./KeepsakeArtwork";
+import { PolaroidIllustrationSVG, WaxSealSVG, getRecipientInitial } from "./KeepsakeArtwork";
 import {
   EndBouquetSection,
   GiftsSection,
@@ -141,32 +141,17 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
         {/* Persistent DOM <audio> element for iOS Safari / Mobile playback */}
         <audio ref={audioRef} playsInline loop preload="auto" className="hidden" />
 
-        {/* Compact YouTube Audio Mini-Player (tappable on iOS Safari if autoplay is paused) */}
+        {/* Keep the YouTube player large enough to support playback without showing its video. */}
         {musicPlaying && resolvedCustom.type === "youtube" ? (
-          <div
-            className="absolute bottom-3 right-3 z-50 flex items-center gap-2 rounded-2xl border p-1.5 shadow-lg backdrop-blur-md"
-            style={{
-              backgroundColor: "rgba(255,253,248,0.94)",
-              borderColor: "var(--gold)",
-            }}
-          >
-            <iframe
-              key={resolvedCustom.videoId}
-              src={`https://www.youtube.com/embed/${resolvedCustom.videoId}?autoplay=1&loop=1&playlist=${resolvedCustom.videoId}&playsinline=1`}
-              title="Birthday background music"
-              allow="autoplay; encrypted-media; picture-in-picture"
-              className="h-12 w-36 rounded-lg border-0"
-            />
-            <button
-              type="button"
-              onClick={handleToggleMusic}
-              aria-label="Stop music"
-              className="flex h-7 w-7 items-center justify-center rounded-full border text-xs font-semibold cursor-pointer"
-              style={{ borderColor: "var(--border-paper)", color: "var(--ink)" }}
-            >
-              ×
-            </button>
-          </div>
+          <iframe
+            key={resolvedCustom.videoId}
+            src={`https://www.youtube.com/embed/${resolvedCustom.videoId}?autoplay=1&loop=1&playlist=${resolvedCustom.videoId}&playsinline=1`}
+            title="Birthday background music"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            aria-hidden="true"
+            tabIndex={-1}
+            className="pointer-events-none absolute h-[200px] w-[200px] opacity-0"
+          />
         ) : null}
 
         {/* Top gold reading progress hairline */}
@@ -212,8 +197,8 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
               className="pointer-events-auto rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm shadow-xs transition-colors cursor-pointer"
               style={{
                 borderColor: "var(--border-paper)",
-                backgroundColor: musicPlaying ? "var(--rose)" : "rgba(255,253,248,0.88)",
-                color: musicPlaying ? "#ffffff" : "var(--ink)",
+                backgroundColor: musicPlaying ? "var(--rose-strong)" : "rgba(255,253,248,0.88)",
+                color: musicPlaying ? "#ffffff" : "var(--ink-on-light)",
               }}
             >
               {musicPlaying ? "♪ On" : "♪ Tune"}
@@ -227,7 +212,7 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
                 style={{
                   borderColor: "var(--border-paper)",
                   backgroundColor: "rgba(255,253,248,0.88)",
-                  color: "var(--ink)",
+                  color: "var(--ink-on-light)",
                 }}
               >
                 Replay
@@ -283,14 +268,18 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
           <HangingNotesSection notes={config.hangingNotes} />
           <GiftsSection tickets={config.giftTickets} onReveal={triggerConfetti} />
           <EndBouquetSection endNote={config.endNote} />
-          <WishesWall
-            cardId={config.cardId}
-            initialWishes={config.initialWishes}
-            senderName={config.senderName}
-          />
 
-          {!isSharedCard ? (
-            <footer className="px-5 pt-2 pb-10 text-center">
+          {isSharedCard ? (
+            <>
+              <WishesWall
+                cardId={config.cardId}
+                initialWishes={config.initialWishes}
+                senderName={config.senderName}
+              />
+              <div className="pb-10" />
+            </>
+          ) : (
+            <footer className="px-5 pt-6 pb-10 text-center">
               <button
                 type="button"
                 onClick={() => setCustomizerOpen(true)}
@@ -298,14 +287,12 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
                 style={{
                   borderColor: "var(--gold)",
                   backgroundColor: "#FFFDF8",
-                  color: "var(--ink)",
+                  color: "var(--ink-on-light)",
                 }}
               >
                 Customize &amp; Share Mobile Link
               </button>
             </footer>
-          ) : (
-            <div className="pb-10" />
           )}
         </div>
 
@@ -335,7 +322,7 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
                   type="button"
                   onClick={() => setActivePhoto(null)}
                   className="rounded-full border px-3 py-1 text-xs font-medium cursor-pointer"
-                  style={{ borderColor: "var(--border-paper)", color: "var(--ink)" }}
+                  style={{ borderColor: "var(--border-paper)", color: "var(--ink-on-light)" }}
                 >
                   Close
                 </button>
@@ -349,13 +336,13 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
               </div>
               <h3
                 className="mt-3 text-xl font-medium"
-                style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
+                style={{ fontFamily: "var(--font-display)", color: "var(--ink-on-light)" }}
               >
                 {activePhoto.title}
               </h3>
               <p
                 className="mt-1.5 text-base leading-relaxed"
-                style={{ fontFamily: "var(--font-hand)", color: "var(--ink-2)" }}
+                style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
               >
                 {activePhoto.caption}
               </p>
@@ -382,7 +369,7 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
             >
               <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: "var(--border-paper)" }}>
                 <div className="flex items-center gap-2">
-                  <WaxSealSVG initial={config.waxInitials || "S"} className="w-7 h-7" />
+                  <WaxSealSVG initial={getRecipientInitial(config)} className="w-7 h-7" />
                   <span className="text-[11px] font-medium uppercase tracking-[0.16em]" style={{ color: "var(--muted)" }}>
                     {activeEnvelope.label}
                   </span>
@@ -391,20 +378,20 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
                   type="button"
                   onClick={() => setActiveEnvelope(null)}
                   className="rounded-full border px-3 py-1 text-xs font-medium cursor-pointer"
-                  style={{ borderColor: "var(--border-paper)", color: "var(--ink)" }}
+                  style={{ borderColor: "var(--border-paper)", color: "var(--ink-on-light)" }}
                 >
                   Close
                 </button>
               </div>
               <h3
                 className="mt-4 text-2xl font-medium"
-                style={{ fontFamily: "var(--font-display)", color: "var(--rose)" }}
+                style={{ fontFamily: "var(--font-display)", color: "var(--rose-on-light)" }}
               >
                 {activeEnvelope.title}
               </h3>
               <p
                 className="mt-3 text-lg leading-relaxed"
-                style={{ fontFamily: "var(--font-hand)", color: "var(--ink)" }}
+                style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
               >
                 {activeEnvelope.message}
               </p>
