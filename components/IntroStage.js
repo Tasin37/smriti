@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { musicBox } from "@/lib/musicBox";
 import { CornerFiligreeSVG, RibbonBowSVG, WaxSealSVG } from "./KeepsakeArtwork";
 
 /**
@@ -8,7 +9,7 @@ import { CornerFiligreeSVG, RibbonBowSVG, WaxSealSVG } from "./KeepsakeArtwork";
  * 1) Ribbon-tied gift cover with gold corner filigree & drag-right to untie
  * 2) Tilted Polaroid with flickering candles + tap OR microphone blow detection
  */
-export default function IntroStage({ config, onComplete }) {
+export default function IntroStage({ config, onStartMusic, onComplete }) {
   const [scene, setScene] = useState("cover"); // 'cover' | 'wish' | 'done'
   const [dragOffset, setDragOffset] = useState(0);
   const [untied, setUntied] = useState(false);
@@ -38,6 +39,7 @@ export default function IntroStage({ config, onComplete }) {
 
   const triggerUntie = () => {
     if (untied) return;
+    musicBox.unlock();
     setUntied(true);
     setDragOffset(190);
     setTimeout(() => {
@@ -46,6 +48,7 @@ export default function IntroStage({ config, onComplete }) {
   };
 
   const handlePointerDown = (e) => {
+    musicBox.unlock();
     startXRef.current = e.clientX;
   };
 
@@ -68,6 +71,8 @@ export default function IntroStage({ config, onComplete }) {
 
   const handleBlowCandles = useCallback(() => {
     if (!candlesLit) return;
+    // Start music synchronously inside the tap gesture for mobile Safari/Chrome
+    onStartMusic?.();
     stopMicStream();
     setMicActive(false);
     setCandlesLit(false);
@@ -75,9 +80,10 @@ export default function IntroStage({ config, onComplete }) {
       setScene("done");
       onComplete?.();
     }, 1050);
-  }, [candlesLit, onComplete, stopMicStream]);
+  }, [candlesLit, onComplete, onStartMusic, stopMicStream]);
 
   const handleToggleMic = async () => {
+    musicBox.unlock();
     setMicNote("");
     if (micActive) {
       stopMicStream();

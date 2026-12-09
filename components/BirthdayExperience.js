@@ -83,12 +83,18 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
     setTimeout(() => setShowConfetti(false), 3600);
   };
 
-  const handleIntroComplete = () => {
-    setIntroDone(true);
-    triggerConfetti();
+  const handleStartMusic = () => {
     setMusicError("");
     const started = musicBox.start();
     if (started) setMusicPlaying(true);
+  };
+
+  const handleIntroComplete = () => {
+    setIntroDone(true);
+    triggerConfetti();
+    if (!musicBox.isPlaying) {
+      handleStartMusic();
+    }
   };
 
   const handleToggleMusic = () => {
@@ -173,51 +179,73 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
         </div>
 
         {/* Minimal Floating Card Controls */}
-        <div className="pointer-events-none absolute inset-x-0 top-3 z-50 flex items-center justify-end gap-1.5 px-3.5">
-          <button
-            type="button"
-            onClick={handleToggleMusic}
-            aria-label={musicPlaying ? "Mute music" : "Play music"}
-            className="pointer-events-auto rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm shadow-xs transition-colors cursor-pointer"
-            style={{
-              borderColor: "var(--border-paper)",
-              backgroundColor: musicPlaying ? "var(--rose)" : "rgba(255,253,248,0.88)",
-              color: musicPlaying ? "#ffffff" : "var(--ink)",
-            }}
-          >
-            {musicPlaying ? "♪ On" : "♪ Tune"}
-          </button>
-
-          {introDone ? (
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-50 flex flex-col items-end gap-1.5 px-3.5">
+          <div className="flex items-center justify-end gap-1.5">
             <button
               type="button"
-              onClick={handleReplayIntro}
-              className="pointer-events-auto rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm shadow-xs cursor-pointer"
+              onClick={handleToggleMusic}
+              aria-label={musicPlaying ? "Mute music" : "Play music"}
+              className="pointer-events-auto rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm shadow-xs transition-colors cursor-pointer"
               style={{
                 borderColor: "var(--border-paper)",
-                backgroundColor: "rgba(255,253,248,0.88)",
-                color: "var(--ink)",
+                backgroundColor: musicPlaying ? "var(--rose)" : "rgba(255,253,248,0.88)",
+                color: musicPlaying ? "#ffffff" : "var(--ink)",
               }}
             >
-              Replay
+              {musicPlaying ? "♪ On" : "♪ Tune"}
             </button>
-          ) : null}
 
-          {!isSharedCard ? (
+            {introDone ? (
+              <button
+                type="button"
+                onClick={handleReplayIntro}
+                className="pointer-events-auto rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm shadow-xs cursor-pointer"
+                style={{
+                  borderColor: "var(--border-paper)",
+                  backgroundColor: "rgba(255,253,248,0.88)",
+                  color: "var(--ink)",
+                }}
+              >
+                Replay
+              </button>
+            ) : null}
+
+            {!isSharedCard ? (
+              <button
+                type="button"
+                onClick={() => setCustomizerOpen(true)}
+                className="pointer-events-auto rounded-full px-3 py-1.5 text-[11px] font-medium text-white shadow-xs cursor-pointer"
+                style={{ backgroundColor: "var(--gold)" }}
+              >
+                Customize
+              </button>
+            ) : null}
+          </div>
+
+          {isSharedCard && musicError ? (
             <button
               type="button"
-              onClick={() => setCustomizerOpen(true)}
-              className="pointer-events-auto rounded-full px-3 py-1.5 text-[11px] font-medium text-white shadow-xs cursor-pointer"
-              style={{ backgroundColor: "var(--gold)" }}
+              onClick={handleToggleMusic}
+              className="pointer-events-auto max-w-[260px] rounded-full border px-3 py-1 text-[10px] font-medium shadow-xs cursor-pointer"
+              style={{
+                borderColor: "var(--rose)",
+                backgroundColor: "rgba(255,253,248,0.95)",
+                color: "var(--rose)",
+              }}
             >
-              Customize
+              {musicError}
             </button>
           ) : null}
         </div>
 
         {/* 2-Stage Intro Cover & Candle Polaroid */}
         {!introDone ? (
-          <IntroStage key={introKey} config={config} onComplete={handleIntroComplete} />
+          <IntroStage
+            key={introKey}
+            config={config}
+            onStartMusic={handleStartMusic}
+            onComplete={handleIntroComplete}
+          />
         ) : null}
 
         {/* Scrollable 6-Chapter Mobile Keepsake */}
@@ -237,20 +265,24 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
             senderName={config.senderName}
           />
 
-          <footer className="px-5 pt-2 pb-10 text-center">
-            <button
-              type="button"
-              onClick={() => setCustomizerOpen(true)}
-              className="min-h-[42px] w-full rounded-full border px-5 py-2 text-xs font-medium cursor-pointer"
-              style={{
-                borderColor: "var(--gold)",
-                backgroundColor: "#FFFDF8",
-                color: "var(--ink)",
-              }}
-            >
-              {isSharedCard ? "Make Your Own Birthday Card" : "Customize & Share Mobile Link"}
-            </button>
-          </footer>
+          {!isSharedCard ? (
+            <footer className="px-5 pt-2 pb-10 text-center">
+              <button
+                type="button"
+                onClick={() => setCustomizerOpen(true)}
+                className="min-h-[42px] w-full rounded-full border px-5 py-2 text-xs font-medium cursor-pointer"
+                style={{
+                  borderColor: "var(--gold)",
+                  backgroundColor: "#FFFDF8",
+                  color: "var(--ink)",
+                }}
+              >
+                Customize &amp; Share Mobile Link
+              </button>
+            </footer>
+          ) : (
+            <div className="pb-10" />
+          )}
         </div>
 
         {/* Polaroid Lightbox Modal (contained inside 440px phone card) */}
@@ -357,17 +389,19 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
         ) : null}
       </div>
 
-      <CustomizerDrawer
-        open={customizerOpen}
-        onClose={() => setCustomizerOpen(false)}
-        config={config}
-        onChangeConfig={setConfig}
-        musicPlaying={musicPlaying}
-        musicError={musicError}
-        onClearMusicError={() => setMusicError("")}
-        onToggleMusic={handleToggleMusic}
-        onPlayMusic={handlePlayMusic}
-      />
+      {!isSharedCard ? (
+        <CustomizerDrawer
+          open={customizerOpen}
+          onClose={() => setCustomizerOpen(false)}
+          config={config}
+          onChangeConfig={setConfig}
+          musicPlaying={musicPlaying}
+          musicError={musicError}
+          onClearMusicError={() => setMusicError("")}
+          onToggleMusic={handleToggleMusic}
+          onPlayMusic={handlePlayMusic}
+        />
+      ) : null}
     </main>
   );
 }
