@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DEFAULT_BIRTHDAY_CONFIG } from "@/data/birthdayConfig";
 import { decodeCardConfig } from "@/lib/cardCodec";
 import { musicBox, resolveCustomAudio } from "@/lib/musicBox";
@@ -44,6 +44,7 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
   const [activePhoto, setActivePhoto] = useState(null);
   const [activeEnvelope, setActiveEnvelope] = useState(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const audioRef = useRef(null);
 
   const activeTheme = getTheme(config.theme);
   const resolvedCustom =
@@ -52,10 +53,12 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
       : { type: "empty" };
 
   useEffect(() => {
+    musicBox.attachAudioElement(audioRef.current);
     musicBox.setTrack(config.music);
   }, [config.music]);
 
   useEffect(() => {
+    musicBox.attachAudioElement(audioRef.current);
     musicBox.setErrorHandler((msg) => {
       setMusicError(msg);
       setMusicPlaying(false);
@@ -63,6 +66,7 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
     return () => {
       musicBox.setErrorHandler(null);
       musicBox.stop();
+      musicBox.attachAudioElement(null);
     };
   }, []);
 
@@ -134,15 +138,35 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
       <ConfettiBurst active={showConfetti} />
 
       <div style={activeTheme.vars} className="card-viewport paper-texture">
-        {/* YouTube Audio Embed when custom YouTube URL is active */}
+        {/* Persistent DOM <audio> element for iOS Safari / Mobile playback */}
+        <audio ref={audioRef} playsInline loop preload="auto" className="hidden" />
+
+        {/* Compact YouTube Audio Mini-Player (tappable on iOS Safari if autoplay is paused) */}
         {musicPlaying && resolvedCustom.type === "youtube" ? (
-          <iframe
-            key={resolvedCustom.videoId}
-            src={`https://www.youtube.com/embed/${resolvedCustom.videoId}?autoplay=1&loop=1&playlist=${resolvedCustom.videoId}&playsinline=1`}
-            title="Birthday background music"
-            allow="autoplay; encrypted-media"
-            className="pointer-events-none absolute bottom-0 right-0 h-px w-px opacity-[0.01]"
-          />
+          <div
+            className="absolute bottom-3 right-3 z-50 flex items-center gap-2 rounded-2xl border p-1.5 shadow-lg backdrop-blur-md"
+            style={{
+              backgroundColor: "rgba(255,253,248,0.94)",
+              borderColor: "var(--gold)",
+            }}
+          >
+            <iframe
+              key={resolvedCustom.videoId}
+              src={`https://www.youtube.com/embed/${resolvedCustom.videoId}?autoplay=1&loop=1&playlist=${resolvedCustom.videoId}&playsinline=1`}
+              title="Birthday background music"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              className="h-12 w-36 rounded-lg border-0"
+            />
+            <button
+              type="button"
+              onClick={handleToggleMusic}
+              aria-label="Stop music"
+              className="flex h-7 w-7 items-center justify-center rounded-full border text-xs font-semibold cursor-pointer"
+              style={{ borderColor: "var(--border-paper)", color: "var(--ink)" }}
+            >
+              ×
+            </button>
+          </div>
         ) : null}
 
         {/* Top gold reading progress hairline */}
