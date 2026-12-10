@@ -3,13 +3,53 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { DEFAULT_BIRTHDAY_CONFIG } from "@/data/birthdayConfig";
-import { encodeCardConfig } from "@/lib/cardCodec";
+import { encodeCardBlobReference } from "@/lib/cardBlobReference";
 import { compressImageFile } from "@/lib/imageUtils";
 import { MUSIC_PRESETS, musicBox, resolveCustomAudio } from "@/lib/musicBox";
 import { THEMES, getTheme } from "@/lib/themes";
 import { PolaroidIllustrationSVG } from "./KeepsakeArtwork";
 
 const SHARE_LINKS_STORAGE_KEY = "smriti_share_links";
+const DEFAULT_PUBLIC_ORIGIN = "https://smriti-beta-ruby.vercel.app";
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // Try the legacy copy method below.
+    }
+  }
+
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.appendChild(field);
+  field.select();
+
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } finally {
+    field.remove();
+  }
+
+  if (!copied) {
+    throw new Error("Clipboard access failed. Select the share link below and copy it manually.");
+  }
+}
+
+function getShareOrigin() {
+  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configuredOrigin) return new URL(configuredOrigin).origin;
+  if (typeof window === "undefined") return DEFAULT_PUBLIC_ORIGIN;
+
+  const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+  return isLocalHost ? DEFAULT_PUBLIC_ORIGIN : window.location.origin;
+}
 
 /**
  * Mobile-centric Customizer Studio drawer with photo upload,
@@ -33,6 +73,8 @@ export default function CustomizerDrawer({
   const [audioNote, setAudioNote] = useState("");
   const [savedLinks, setSavedLinks] = useState([]);
   const [shareLinkError, setShareLinkError] = useState("");
+  const [manualShareUrl, setManualShareUrl] = useState("");
+  const [isCreatingShareLink, setIsCreatingShareLink] = useState(false);
 
   useEffect(() => {
     try {
@@ -51,6 +93,9 @@ export default function CustomizerDrawer({
   if (!open) return null;
 
   const themeVars = getTheme(config.theme).vars;
+  const shareOrigin = getShareOrigin();
+  const allowedShareOrigins = new Set([shareOrigin]);
+  if (typeof window !== "undefined") allowedShareOrigins.add(window.location.origin);
 
   const updateField = (key, value) => {
     onChangeConfig({ ...config, [key]: value });
@@ -227,11 +272,24 @@ export default function CustomizerDrawer({
     onChangeConfig({ ...config, openWhenEnvelopes: next });
   };
 
-  const buildShareUrl = () => {
-    const encoded = encodeCardConfig(config);
-    return encoded
-      ? `${window.location.origin}${window.location.pathname}?card=${encoded}`
-      : `${window.location.origin}${window.location.pathname}`;
+  const buildShareUrl = async () => {
+    const response = await fetch("/api/cards", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(config),
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(result?.error || "Could not create a shareable card link.");
+    }
+    if (typeof result?.blobUrl !== "string") {
+      throw new Error("Share storage returned an invalid card link.");
+    }
+
+    const shareOrigin = getShareOrigin();
+    const shareUrl = new URL(window.location.pathname, shareOrigin);
+    shareUrl.searchParams.set("card", encodeCardBlobReference(result.blobUrl));
+    return shareUrl.href;
   };
 
   const rememberShareLink = (url) => {
@@ -278,48 +336,75 @@ export default function CustomizerDrawer({
   };
 
   const handleCopyShareUrl = async () => {
-    const url = buildShareUrl();
+    if (isCreatingShareLink) return;
+    setIsCreatingShareLink(true);
+    setShareLinkError("");
+    setManualShareUrl("");
+
     try {
-      await navigator.clipboard.writeText(url);
+      const url = await buildShareUrl();
       rememberShareLink(url);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2600);
-    } catch {
-      window.history.replaceState(null, "", url);
-      rememberShareLink(url);
-      setShareLinkError("Clipboard access is unavailable. The share link is now in the address bar.");
+      try {
+        await copyTextToClipboard(url);
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2600);
+      } catch (error) {
+        setManualShareUrl(url);
+        setShareLinkError(error.message);
+      }
+    } catch (error) {
+      setShareLinkError(error?.message || "Could not create a shareable card link.");
+    } finally {
+      setIsCreatingShareLink(false);
     }
   };
 
   const handleNativeOrWhatsAppShare = async (channel) => {
-    const url = buildShareUrl();
-    const text = `Happy Birthday ${config.recipientName}! I made a special birthday keepsake card for you:`;
+    if (isCreatingShareLink) return;
+    setIsCreatingShareLink(true);
+    setShareLinkError("");
+    setManualShareUrl("");
 
-    if (channel === "native" && typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share({
-          title: `Happy Birthday, ${config.recipientName}!`,
-          text,
-          url,
-        });
-        rememberShareLink(url);
-        return;
-      } catch {
-        // Fallback to copy
-      }
-    }
-
-    if (channel === "whatsapp") {
+    try {
+      const url = await buildShareUrl();
+      const text = `Happy Birthday ${config.recipientName}! I made a special birthday keepsake card for you:`;
       rememberShareLink(url);
-      window.open(
-        `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-      return;
-    }
 
-    handleCopyShareUrl();
+      if (channel === "whatsapp") {
+        window.open(
+          `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+        return;
+      }
+
+      if (typeof navigator !== "undefined" && navigator.share) {
+        try {
+          await navigator.share({
+            title: `Happy Birthday, ${config.recipientName}!`,
+            text,
+            url,
+          });
+          return;
+        } catch (error) {
+          if (error?.name === "AbortError") return;
+        }
+      }
+
+      try {
+        await copyTextToClipboard(url);
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2600);
+      } catch (error) {
+        setManualShareUrl(url);
+        setShareLinkError(error.message);
+      }
+    } catch (error) {
+      setShareLinkError(error?.message || "Could not create a shareable card link.");
+    } finally {
+      setIsCreatingShareLink(false);
+    }
   };
 
   const handleCopyJson = async () => {
@@ -1160,34 +1245,53 @@ export default function CustomizerDrawer({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
+              disabled={isCreatingShareLink}
               onClick={() => handleNativeOrWhatsAppShare("whatsapp")}
-              className="min-h-[42px] rounded-full py-2 text-xs font-medium text-white shadow-xs cursor-pointer"
+              className="min-h-[42px] rounded-full py-2 text-xs font-medium text-white shadow-xs cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
               style={{ backgroundColor: "var(--sage-strong)" }}
             >
-              Share on WhatsApp
+              {isCreatingShareLink ? "Creating link..." : "Share on WhatsApp"}
             </button>
             <button
               type="button"
+              disabled={isCreatingShareLink}
               onClick={() => handleNativeOrWhatsAppShare("native")}
-              className="min-h-[42px] rounded-full py-2 text-xs font-medium text-white shadow-xs cursor-pointer"
+              className="min-h-[42px] rounded-full py-2 text-xs font-medium text-white shadow-xs cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
               style={{ backgroundColor: "var(--rose-strong)" }}
             >
-              Share / Send Card
+              {isCreatingShareLink ? "Creating link..." : "Share / Send Card"}
             </button>
           </div>
 
           <button
             type="button"
+            disabled={isCreatingShareLink}
             onClick={handleCopyShareUrl}
-            className="min-h-[40px] w-full rounded-full border py-2 text-xs font-medium cursor-pointer"
+            className="min-h-[40px] w-full rounded-full border py-2 text-xs font-medium cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
             style={{
               borderColor: "var(--gold)",
               backgroundColor: "#FFFDF8",
               color: "var(--ink-on-light)",
             }}
           >
-            {copiedLink ? "Mobile Card Link Copied!" : "Copy Shareable Card Link"}
+            {isCreatingShareLink
+              ? "Creating link..."
+              : copiedLink
+              ? "Mobile Card Link Copied!"
+              : "Copy Shareable Card Link"}
           </button>
+
+          {manualShareUrl ? (
+            <input
+              type="url"
+              aria-label="Share link to copy manually"
+              readOnly
+              value={manualShareUrl}
+              onFocus={(event) => event.currentTarget.select()}
+              className="w-full rounded-lg border px-3 py-2 text-[10px]"
+              style={inputStyle}
+            />
+          ) : null}
 
           <details
             className="rounded-xl border p-3"
@@ -1205,7 +1309,7 @@ export default function CustomizerDrawer({
                   let safeUrl = "";
                   try {
                     const parsedUrl = new URL(link.url, window.location.origin);
-                    if (parsedUrl.origin === window.location.origin) safeUrl = parsedUrl.href;
+                    if (allowedShareOrigins.has(parsedUrl.origin)) safeUrl = parsedUrl.href;
                   } catch {
                     safeUrl = "";
                   }

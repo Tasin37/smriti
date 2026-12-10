@@ -18,6 +18,12 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
+## Shareable card storage
+
+Share links store the complete card configuration in Vercel Blob and put only a compact reference in the URL. Create a Blob store in the Vercel project and connect it to the Production and Development environments so the server receives `BLOB_READ_WRITE_TOKEN` or the Vercel Blob OIDC variables. Set `NEXT_PUBLIC_SITE_URL` to `https://smriti-beta-ruby.vercel.app` in Vercel and, for local development, in `.env.local`. To pull the connected local variables, run `vercel env pull .env.local`.
+
+The stored card data is public to anyone with its share link. If Blob storage is not connected, link creation displays an error instead of copying a broken localhost URL.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

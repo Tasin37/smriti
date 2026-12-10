@@ -30,10 +30,11 @@ const PETALS = [
 /**
  * Mobile-centric Birthday Keepsake Card inside a 440px phone-frame stage.
  */
-export default function BirthdayExperience({ initialEncodedCard = "" }) {
+export default function BirthdayExperience({ initialEncodedCard = "", initialConfig = null }) {
   const isSharedCard = Boolean(initialEncodedCard);
   const [config, setConfig] = useState(() =>
-    initialEncodedCard ? decodeCardConfig(initialEncodedCard) : DEFAULT_BIRTHDAY_CONFIG
+    initialConfig ||
+      (initialEncodedCard ? decodeCardConfig(initialEncodedCard) : DEFAULT_BIRTHDAY_CONFIG)
   );
   const [introDone, setIntroDone] = useState(false);
   const [introKey, setIntroKey] = useState(0);

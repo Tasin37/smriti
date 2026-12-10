@@ -20,7 +20,7 @@ export const DEFAULT_BIRTHDAY_CONFIG = {
   milestoneLabel: "Days of Memories",
 
   music: {
-    preset: "happy-birthday", // 'happy-birthday' | 'starlight-lullaby' | 'golden-waltz' | 'custom-audio'
+    preset: "happy-birthday", // Any built-in music preset ID or "custom-audio".
     customUrl: "",
   },
 

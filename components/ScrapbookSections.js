@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BouquetSVG,
   ClothespinSVG,
@@ -261,9 +261,45 @@ export function MemoriesSection({ config, onSelectPhoto }) {
 /** Section 3: Main Sealed Letter (with breaking wax seal) + "Open When" Mini Envelopes */
 export function LettersSection({ config, onSelectMiniEnvelope }) {
   const [sealState, setSealState] = useState("sealed"); // 'sealed' | 'breaking' | 'opened'
+  const [writtenCharacters, setWrittenCharacters] = useState(0);
+  const paragraphs = Array.isArray(config.letter.paragraphs) ? config.letter.paragraphs : [];
+  const letterSegments = [
+    config.letter.salutation || "",
+    ...paragraphs,
+    config.letter.closing || "",
+    config.letter.signature || "",
+  ];
+  const totalCharacters = letterSegments.reduce((total, segment) => total + segment.length, 0);
+
+  useEffect(() => {
+    if (sealState !== "opened") return undefined;
+    if (!totalCharacters) return undefined;
+
+    let currentCharacter = 0;
+    const timer = window.setInterval(() => {
+      currentCharacter += 1;
+      setWrittenCharacters(currentCharacter);
+      if (currentCharacter >= totalCharacters) window.clearInterval(timer);
+    }, 12);
+
+    return () => window.clearInterval(timer);
+  }, [sealState, totalCharacters]);
+
+  const getVisibleSegment = (index) => {
+    const start = letterSegments
+      .slice(0, index)
+      .reduce((total, segment) => total + segment.length, 0);
+    const segment = letterSegments[index] || "";
+    const visibleLength = Math.max(0, Math.min(segment.length, writtenCharacters - start));
+    return {
+      text: segment.slice(0, visibleLength),
+      isWriting: writtenCharacters >= start && visibleLength < segment.length,
+    };
+  };
 
   const handleBreakSeal = () => {
     if (sealState !== "sealed") return;
+    setWrittenCharacters(0);
     setSealState("breaking");
     setTimeout(() => {
       setSealState("opened");
@@ -360,11 +396,20 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
             boxShadow: "var(--card-shadow)",
           }}
         >
+          <div className="sr-only">
+            <p>{config.letter.salutation}</p>
+            {paragraphs.map((paragraph, idx) => (
+              <p key={idx}>{paragraph}</p>
+            ))}
+            <p>{config.letter.closing}</p>
+            <p>{config.letter.signature}</p>
+          </div>
           <div
             className="pointer-events-none absolute inset-2.5 rounded-xl border opacity-45"
             style={{ borderColor: "var(--border-paper)" }}
           />
           <div
+            aria-hidden="true"
             className="relative z-10 mb-4 flex items-center justify-between border-b pb-3"
             style={{ borderColor: "var(--border-paper)" }}
           >
@@ -372,29 +417,45 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
               className="text-lg font-medium italic"
               style={{ fontFamily: "var(--font-display)", color: "var(--rose-on-light)" }}
             >
-              {config.letter.salutation}
+              {getVisibleSegment(0).text}
+              {getVisibleSegment(0).isWriting ? (
+                <span className="letter-writing-cursor" />
+              ) : null}
             </span>
             <FountainNibSVG className="w-6 h-6" />
           </div>
 
           <div
+            aria-hidden="true"
             className="relative z-10 space-y-4 text-[17px] leading-[1.8]"
             style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
           >
-            {(config.letter.paragraphs || []).map((p, idx) => (
-              <p key={idx}>{p}</p>
-            ))}
+            {paragraphs.map((paragraph, idx) => {
+              const visibleSegment = getVisibleSegment(idx + 1);
+              return (
+                <p key={idx}>
+                  {visibleSegment.text}
+                  {visibleSegment.isWriting ? <span className="letter-writing-cursor" /> : null}
+                </p>
+              );
+            })}
           </div>
 
-          <div className="relative z-10 mt-6 pt-2 text-right">
+          <div aria-hidden="true" className="relative z-10 mt-6 pt-2 text-right">
             <p className="text-sm italic" style={{ color: "var(--muted-on-light)" }}>
-              {config.letter.closing}
+              {getVisibleSegment(paragraphs.length + 1).text}
+              {getVisibleSegment(paragraphs.length + 1).isWriting ? (
+                <span className="letter-writing-cursor" />
+              ) : null}
             </p>
             <p
               className="mt-1 text-3xl"
               style={{ fontFamily: "var(--font-script)", color: "var(--rose-on-light)" }}
             >
-              {config.letter.signature}
+              {getVisibleSegment(paragraphs.length + 2).text}
+              {getVisibleSegment(paragraphs.length + 2).isWriting ? (
+                <span className="letter-writing-cursor" />
+              ) : null}
             </p>
           </div>
         </article>

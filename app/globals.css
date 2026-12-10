@@ -235,6 +235,28 @@
   animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes letterCaretBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.letter-writing-cursor {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 1px;
+  background-color: currentColor;
+  vertical-align: text-bottom;
+  animation: letterCaretBlink 0.9s steps(2, start) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-writing-cursor {
+    animation: none;
+  }
+}
+
 /* Chamfered luggage gift tag silhouette */
 .gift-tag-shape {
   clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 18px, 100% 100%, 0 100%, 0 18px);
