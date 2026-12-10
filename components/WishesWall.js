@@ -53,15 +53,17 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
   const [mood, setMood] = useState(MOODS[0]);
   const [copiedReply, setCopiedReply] = useState(false);
   const [submittedNotice, setSubmittedNotice] = useState(false);
+  const [storageError, setStorageError] = useState("");
 
   const allWishes = [...localWishes, ...initialWishes];
+  const localWishIds = new Set(localWishes.map((wish) => wish.id));
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!author.trim() || !message.trim()) return;
 
     const newWish = {
-      id: `wish-${Date.now()}`,
+      id: `wish-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       author: author.trim(),
       relation: "Reply",
       mood,
@@ -73,14 +75,27 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(nextLocal));
       window.dispatchEvent(new Event("smriti-wishes-updated"));
+      setStorageError("");
     } catch {
-      // Ignore storage errors
+      setStorageError("Could not save your reply in this browser. Please try again.");
+      return;
     }
 
     setAuthor("");
     setMessage("");
     setSubmittedNotice(true);
     setTimeout(() => setSubmittedNotice(false), 3200);
+  };
+
+  const handleDeleteWish = (wishId) => {
+    const nextLocal = localWishes.filter((wish) => wish.id !== wishId);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(nextLocal));
+      window.dispatchEvent(new Event("smriti-wishes-updated"));
+      setStorageError("");
+    } catch {
+      setStorageError("Could not delete this reply from this browser. Please try again.");
+    }
   };
 
   const latestReplyText = localWishes[0]
@@ -193,6 +208,11 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
             Saved! Send it straight to {senderName} on WhatsApp below.
           </p>
         ) : null}
+        {storageError ? (
+          <p role="alert" className="text-center text-xs font-medium" style={{ color: "var(--rose-on-light)" }}>
+            {storageError}
+          </p>
+        ) : null}
 
         {localWishes.length > 0 ? (
           <div className="grid grid-cols-2 gap-2 pt-1">
@@ -242,9 +262,25 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
                     {wish.author}
                   </span>
                 </div>
-                <span className="text-[11px]" style={{ color: "var(--muted)" }}>
-                  {wish.createdAt}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px]" style={{ color: "var(--muted)" }}>
+                    {wish.createdAt}
+                  </span>
+                  {localWishIds.has(wish.id) ? (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteWish(wish.id)}
+                      aria-label={`Delete reply note from ${wish.author}`}
+                      className="rounded-full border px-2 py-1 text-[10px] font-medium cursor-pointer"
+                      style={{
+                        borderColor: "var(--border-paper)",
+                        color: "var(--rose-on-light)",
+                      }}
+                    >
+                      Delete
+                    </button>
+                  ) : null}
+                </div>
               </div>
               <p
                 className="mt-2 text-base leading-relaxed"

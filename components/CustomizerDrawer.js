@@ -1,13 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DEFAULT_BIRTHDAY_CONFIG } from "@/data/birthdayConfig";
 import { encodeCardConfig } from "@/lib/cardCodec";
 import { compressImageFile } from "@/lib/imageUtils";
 import { MUSIC_PRESETS, musicBox, resolveCustomAudio } from "@/lib/musicBox";
 import { THEMES, getTheme } from "@/lib/themes";
 import { PolaroidIllustrationSVG } from "./KeepsakeArtwork";
+
+const SHARE_LINKS_STORAGE_KEY = "smriti_share_links";
 
 /**
  * Mobile-centric Customizer Studio drawer with photo upload,
@@ -29,6 +31,22 @@ export default function CustomizerDrawer({
   const [copiedJson, setCopiedJson] = useState(false);
   const [photoStatus, setPhotoStatus] = useState({});
   const [audioNote, setAudioNote] = useState("");
+  const [savedLinks, setSavedLinks] = useState([]);
+  const [shareLinkError, setShareLinkError] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SHARE_LINKS_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        throw new Error("Saved links are not in the expected format.");
+      }
+      setSavedLinks(parsed.filter((item) => item?.id && item?.url && item?.createdAt));
+    } catch {
+      setShareLinkError("Could not load saved share links from this browser.");
+    }
+  }, []);
 
   if (!open) return null;
 
@@ -216,14 +234,60 @@ export default function CustomizerDrawer({
       : `${window.location.origin}${window.location.pathname}`;
   };
 
+  const rememberShareLink = (url) => {
+    try {
+      const raw = window.localStorage.getItem(SHARE_LINKS_STORAGE_KEY);
+      const links = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(links)) {
+        throw new Error("Saved links are not in the expected format.");
+      }
+      const existing = links.find((item) => item.url === url);
+      const next = existing
+        ? links
+        : [
+            {
+              id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+              url,
+              recipientName: config.recipientName || "Birthday card",
+              createdAt: new Date().toISOString(),
+            },
+            ...links,
+          ];
+      window.localStorage.setItem(SHARE_LINKS_STORAGE_KEY, JSON.stringify(next));
+      setSavedLinks(next);
+      setShareLinkError("");
+    } catch {
+      setShareLinkError("Could not save this link in the browser’s saved-links list.");
+    }
+  };
+
+  const removeSavedShareLink = (id) => {
+    try {
+      const raw = window.localStorage.getItem(SHARE_LINKS_STORAGE_KEY);
+      const links = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(links)) {
+        throw new Error("Saved links are not in the expected format.");
+      }
+      const next = links.filter((item) => item.id !== id);
+      window.localStorage.setItem(SHARE_LINKS_STORAGE_KEY, JSON.stringify(next));
+      setSavedLinks(next);
+      setShareLinkError("");
+    } catch {
+      setShareLinkError("Could not delete the saved link from this browser.");
+    }
+  };
+
   const handleCopyShareUrl = async () => {
     const url = buildShareUrl();
     try {
       await navigator.clipboard.writeText(url);
+      rememberShareLink(url);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2600);
     } catch {
       window.history.replaceState(null, "", url);
+      rememberShareLink(url);
+      setShareLinkError("Clipboard access is unavailable. The share link is now in the address bar.");
     }
   };
 
@@ -238,6 +302,7 @@ export default function CustomizerDrawer({
           text,
           url,
         });
+        rememberShareLink(url);
         return;
       } catch {
         // Fallback to copy
@@ -245,6 +310,7 @@ export default function CustomizerDrawer({
     }
 
     if (channel === "whatsapp") {
+      rememberShareLink(url);
       window.open(
         `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
         "_blank",
@@ -876,13 +942,20 @@ export default function CustomizerDrawer({
                     </p>
                   ) : null}
 
+                  {resolveCustomAudio(currentMusic.customUrl).type === "youtube" ? (
+                    <p className="text-[11px] leading-relaxed" style={{ color: "var(--rose-on-light)" }}>
+                      Some iPhones block autoplay from hidden YouTube players. Use a direct MP3/audio URL for reliable automatic playback.
+                    </p>
+                  ) : null}
+
                   <div className="flex flex-wrap items-center gap-2">
                     {onPlayMusic && currentMusic.customUrl ? (
                       <button
                         type="button"
                         onClick={() => {
-                          updateMusic({ preset: "custom-audio" }, true);
-                          onPlayMusic();
+                          const nextMusic = { ...currentMusic, preset: "custom-audio" };
+                          updateMusic({ preset: "custom-audio" }, false);
+                          onPlayMusic(nextMusic);
                         }}
                         className="rounded-full px-3.5 py-1.5 text-xs font-medium text-white shadow-xs cursor-pointer"
                         style={{ backgroundColor: "var(--rose-strong)" }}
@@ -1115,6 +1188,73 @@ export default function CustomizerDrawer({
           >
             {copiedLink ? "Mobile Card Link Copied!" : "Copy Shareable Card Link"}
           </button>
+
+          <details
+            className="rounded-xl border p-3"
+            style={{ borderColor: "var(--border-paper)", backgroundColor: "var(--paper-2)" }}
+          >
+            <summary className="cursor-pointer text-xs font-medium" style={{ color: "var(--ink)" }}>
+              Saved share links ({savedLinks.length})
+            </summary>
+            <p className="mt-2 text-[10px] leading-relaxed" style={{ color: "var(--muted)" }}>
+              Saved in this browser only. Removing a link here does not disable copies already shared.
+            </p>
+            {savedLinks.length > 0 ? (
+              <ul className="mt-2 space-y-2">
+                {savedLinks.map((link) => {
+                  let safeUrl = "";
+                  try {
+                    const parsedUrl = new URL(link.url, window.location.origin);
+                    if (parsedUrl.origin === window.location.origin) safeUrl = parsedUrl.href;
+                  } catch {
+                    safeUrl = "";
+                  }
+                  if (!safeUrl) return null;
+
+                  return (
+                    <li
+                      key={link.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border p-2"
+                      style={{ borderColor: "var(--border-paper)", backgroundColor: "#FFFDF8" }}
+                    >
+                      <div className="min-w-0">
+                        <a
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block truncate text-[11px] font-medium underline"
+                          style={{ color: "var(--ink-on-light)" }}
+                        >
+                          {link.recipientName || "Birthday card"} · {new Date(link.createdAt).toLocaleDateString()}
+                        </a>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeSavedShareLink(link.id)}
+                        className="shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium cursor-pointer"
+                        style={{
+                          borderColor: "var(--border-paper)",
+                          color: "var(--rose-on-light)",
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="mt-2 text-[11px]" style={{ color: "var(--muted)" }}>
+                Links you create will appear here.
+              </p>
+            )}
+          </details>
+
+          {shareLinkError ? (
+            <p role="alert" className="text-center text-[11px]" style={{ color: "var(--rose-on-light)" }}>
+              {shareLinkError}
+            </p>
+          ) : null}
 
           <div className="grid grid-cols-2 gap-2">
             <button

@@ -71,6 +71,26 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
   }, []);
 
   useEffect(() => {
+    const stopWhenHidden = () => {
+      if (document.visibilityState !== "hidden") return;
+      musicBox.stop();
+      setMusicPlaying(false);
+    };
+
+    const stopOnPageHide = () => {
+      musicBox.stop();
+      setMusicPlaying(false);
+    };
+
+    document.addEventListener("visibilitychange", stopWhenHidden);
+    window.addEventListener("pagehide", stopOnPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", stopWhenHidden);
+      window.removeEventListener("pagehide", stopOnPageHide);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!activePhoto && !activeEnvelope) return undefined;
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -107,10 +127,10 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
     setMusicPlaying(playing);
   };
 
-  const handlePlayMusic = () => {
+  const handlePlayMusic = (track = config.music) => {
     setMusicError("");
     musicBox.stop();
-    musicBox.setTrack(config.music);
+    musicBox.setTrack(track);
     const started = musicBox.start();
     setMusicPlaying(started);
   };
@@ -141,7 +161,7 @@ export default function BirthdayExperience({ initialEncodedCard = "" }) {
         {/* Persistent DOM <audio> element for iOS Safari / Mobile playback */}
         <audio ref={audioRef} playsInline loop preload="auto" className="hidden" />
 
-        {/* Keep the YouTube player large enough to support playback without showing its video. */}
+        {/* Keep YouTube audio playback hidden, like the built-in music controls. */}
         {musicPlaying && resolvedCustom.type === "youtube" ? (
           <iframe
             key={resolvedCustom.videoId}
