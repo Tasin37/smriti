@@ -48,30 +48,9 @@ export function WaxSealSVG({ initial = "N", className = "w-20 h-20" }) {
   );
 }
 
-export function PostageStampSVG({ label = "2 NOV 2026", className = "w-20 h-24" }) {
+export function PostageStampSVG({ className = "w-20 h-24" }) {
   return (
     <svg viewBox="0 0 110 130" className={className} aria-hidden="true" fill="none">
-      <rect
-        x="4"
-        y="4"
-        width="102"
-        height="122"
-        rx="3"
-        fill="#FFFDF8"
-        stroke="var(--border-paper)"
-        strokeWidth="2"
-        strokeDasharray="4 3"
-      />
-      <rect
-        x="11"
-        y="11"
-        width="88"
-        height="108"
-        fill="var(--paper-2)"
-        stroke="var(--gold)"
-        strokeWidth="1.2"
-      />
-      <circle cx="55" cy="54" r="24" fill="var(--gold)" fillOpacity="0.16" />
       <path
         d="M55 28 L59 46 L76 42 L62 54 L74 68 L57 60 L55 78 L51 60 L34 68 L46 54 L32 42 L49 46 Z"
         fill="var(--rose)"
@@ -80,17 +59,6 @@ export function PostageStampSVG({ label = "2 NOV 2026", className = "w-20 h-24" 
       <circle cx="55" cy="54" r="5" fill="#FFFDF8" />
       <circle cx="88" cy="28" r="18" stroke="var(--muted)" strokeOpacity="0.4" strokeWidth="1.1" />
       <path d="M68 25 Q88 21 106 27 M68 32 Q88 28 106 34" stroke="var(--muted)" strokeOpacity="0.4" strokeWidth="1" />
-      <text
-        x="55"
-        y="102"
-        textAnchor="middle"
-        fill="var(--ink-2)"
-        fontSize="7.4"
-        fontWeight="600"
-        letterSpacing="1"
-      >
-        {label.slice(0, 16)}
-      </text>
     </svg>
   );
 }

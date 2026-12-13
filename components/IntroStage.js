@@ -4,6 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { musicBox } from "@/lib/musicBox";
 import { CornerFiligreeSVG, RibbonBowSVG, WaxSealSVG, getRecipientInitial } from "./KeepsakeArtwork";
 
+const PHOTO_BACKGROUND_STYLE = {
+  backgroundImage:
+    "linear-gradient(color-mix(in srgb, var(--paper) 45%, transparent), color-mix(in srgb, var(--paper) 45%, transparent)), url('/background.jpg')",
+  backgroundPosition: "center",
+  backgroundSize: "cover",
+};
+
 /**
  * 2-Stage Intro Overlay inside the 440px phone card:
  * 1) Ribbon-tied gift cover with gold corner filigree & drag-right to untie
@@ -136,6 +143,7 @@ export default function IntroStage({ config, onStartMusic, onComplete }) {
         className={`paper-texture absolute inset-0 flex flex-col items-center justify-between px-6 py-12 transition-all duration-700 ${
           scene === "cover" ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-110"
         }`}
+        style={PHOTO_BACKGROUND_STYLE}
       >
         {/* Gold corner filigree */}
         <CornerFiligreeSVG className="pointer-events-none absolute top-4 left-4 w-12 h-12" />
@@ -147,13 +155,13 @@ export default function IntroStage({ config, onStartMusic, onComplete }) {
         <div
           className="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-9 opacity-22"
           style={{
-            background: "linear-gradient(90deg, var(--rose) 0%, rgba(255,220,220,0.4) 50%, var(--rose) 100%)",
+            background: "linear-gradient(90deg, var(--rose) 0%, color-mix(in srgb, var(--rose) 28%, transparent) 50%, var(--rose) 100%)",
           }}
         />
         <div
           className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-9 opacity-22"
           style={{
-            background: "linear-gradient(180deg, var(--rose) 0%, rgba(255,220,220,0.4) 50%, var(--rose) 100%)",
+            background: "linear-gradient(180deg, var(--rose) 0%, color-mix(in srgb, var(--rose) 28%, transparent) 50%, var(--rose) 100%)",
           }}
         />
 
@@ -223,6 +231,7 @@ export default function IntroStage({ config, onStartMusic, onComplete }) {
         className={`paper-texture absolute inset-0 flex flex-col items-center justify-between px-6 py-10 transition-all duration-700 ${
           scene === "wish" ? "opacity-100 scale-100" : "pointer-events-none opacity-0 scale-95"
         }`}
+        style={PHOTO_BACKGROUND_STYLE}
       >
         <CornerFiligreeSVG className="pointer-events-none absolute top-4 left-4 w-11 h-11 opacity-65" />
         <CornerFiligreeSVG className="pointer-events-none absolute bottom-4 right-4 w-11 h-11 rotate-180 opacity-65" />
@@ -230,7 +239,7 @@ export default function IntroStage({ config, onStartMusic, onComplete }) {
         <div
           className="mt-4 -rotate-2 rounded-sm border px-6 py-2 shadow-md"
           style={{
-            backgroundColor: "#FFFDF8",
+            backgroundColor: "var(--section-paper)",
             borderColor: "var(--border-paper)",
             boxShadow: "var(--card-shadow)",
           }}
@@ -249,7 +258,7 @@ export default function IntroStage({ config, onStartMusic, onComplete }) {
           aria-label={config.candleStage.tapHint}
           className="group relative w-[84%] max-w-[330px] -rotate-2 rounded-md border p-4 pb-9 transition-transform duration-300 hover:rotate-0 active:scale-[0.98] focus:outline-none cursor-pointer"
           style={{
-            backgroundColor: "#FFFDF8",
+            backgroundColor: "var(--section-paper)",
             borderColor: "var(--border-paper)",
             boxShadow: "0 18px 36px rgba(60,25,20,0.24)",
           }}
@@ -331,7 +340,7 @@ export default function IntroStage({ config, onStartMusic, onComplete }) {
                 className="rounded-full border px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer"
                 style={{
                   borderColor: micActive ? "var(--rose)" : "var(--border-paper)",
-                  backgroundColor: "#FFFDF8",
+                  backgroundColor: "var(--section-paper)",
                   color: micActive ? "var(--rose)" : "var(--muted)",
                 }}
               >

@@ -40,9 +40,9 @@ const tiroBangla = Tiro_Bangla({
 });
 
 export const metadata = {
-  title: "Smriti — Mobile Birthday Keepsake Card",
+  title: "Smriti — Birthday Keepsake Card",
   description:
-    "An interactive, mobile-centric birthday envelope, candle wish, memory polaroids, letters, hanging notes, and peelable gift tickets.",
+    "An interactive, birthday envelope, candle wish, memory polaroids, letters, hanging notes, and peelable gift tickets.",
 };
 
 export default function RootLayout({ children }) {

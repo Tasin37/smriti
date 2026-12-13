@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { STATIONERY_PALETTE } from "@/lib/stationeryPalette";
+import { WaxSealSVG } from "./KeepsakeArtwork";
 
 const MOODS = ["🎂", "✨", "💌", "🌸", "🥂"];
 const EMPTY_ARRAY = [];
@@ -126,14 +128,26 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
     <section className="px-5 py-6">
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border p-5 space-y-3.5"
+        className="relative space-y-3.5 overflow-hidden rounded-2xl border p-5"
         style={{
-          backgroundColor: "#FFFDF8",
-          borderColor: "var(--border-paper)",
-          boxShadow: "var(--card-shadow)",
+          background:
+            "linear-gradient(145deg, color-mix(in srgb, var(--rose) 12%, var(--section-paper)) 0%, color-mix(in srgb, var(--gold) 9%, var(--section-paper-2)) 55%, color-mix(in srgb, var(--ink-2) 7%, var(--section-paper)) 100%)",
+          borderColor: "color-mix(in srgb, var(--rose) 34%, var(--section-paper))",
+          boxShadow: "0 12px 26px rgba(56,22,18,0.15), 0 3px 7px rgba(56,22,18,0.1)",
         }}
       >
-        <div className="text-center">
+        <div
+          className="pointer-events-none absolute inset-2.5 rounded-xl border opacity-55"
+          style={{ borderColor: "var(--border-paper)" }}
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-x-8 top-0 h-1 rounded-b-full"
+          style={{ backgroundColor: "var(--gold)", opacity: 0.75 }}
+          aria-hidden="true"
+        />
+        <div className="relative z-10 text-center">
+          <WaxSealSVG initial={senderName?.trim().charAt(0) || "S"} className="mx-auto mb-2 h-9 w-9" />
           <h3
             className="text-xl font-medium"
             style={{ fontFamily: "var(--font-display)", color: "var(--ink-on-light)" }}
@@ -150,11 +164,12 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
           required
           value={author}
           onChange={(e) => setAuthor(e.target.value)}
+          aria-label="Your name"
           placeholder="Your name"
-          className="w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none"
+          className="relative z-10 w-full rounded-xl border px-3.5 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
           style={{
             borderColor: "var(--border-paper)",
-            backgroundColor: "var(--paper)",
+            backgroundColor: "var(--section-paper)",
             color: "var(--ink)",
           }}
         />
@@ -169,7 +184,9 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
                 key={item}
                 type="button"
                 onClick={() => setMood(item)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border text-sm transition-transform active:scale-95 cursor-pointer"
+                aria-label={`Mood ${item}`}
+                aria-pressed={mood === item}
+                className="flex h-9 w-9 items-center justify-center rounded-full border text-sm transition-transform hover:-translate-y-0.5 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] cursor-pointer"
                 style={{
                   borderColor: mood === item ? "var(--rose)" : "var(--border-paper)",
                   backgroundColor: mood === item ? "var(--paper)" : "transparent",
@@ -186,18 +203,19 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
+          aria-label="Reply message"
           placeholder="Write your birthday reply..."
-          className="w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none resize-none"
+          className="relative z-10 w-full rounded-xl border px-3.5 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] resize-none"
           style={{
             borderColor: "var(--border-paper)",
-            backgroundColor: "var(--paper)",
+            backgroundColor: "var(--section-paper)",
             color: "var(--ink)",
           }}
         />
 
         <button
           type="submit"
-          className="min-h-[44px] w-full rounded-full py-2.5 text-sm font-medium text-white shadow-sm transition-transform active:scale-[0.98] cursor-pointer"
+          className="relative z-10 min-h-[44px] w-full rounded-full py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] cursor-pointer"
           style={{ backgroundColor: "var(--rose)" }}
         >
           Save Reply Note
@@ -245,51 +263,57 @@ export default function WishesWall({ cardId, initialWishes = [], senderName }) {
 
       {allWishes.length > 0 ? (
         <div className="mt-4 space-y-3">
-          {allWishes.map((wish) => (
-            <article
-              key={wish.id}
-              className="rounded-2xl border p-4"
-              style={{
-                backgroundColor: "#FFFDF8",
-                borderColor: "var(--border-paper)",
-                boxShadow: "var(--card-shadow)",
-              }}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span>{wish.mood || "💌"}</span>
-                  <span className="text-sm font-semibold" style={{ color: "var(--ink-on-light)" }}>
-                    {wish.author}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px]" style={{ color: "var(--muted)" }}>
-                    {wish.createdAt}
-                  </span>
-                  {localWishIds.has(wish.id) ? (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteWish(wish.id)}
-                      aria-label={`Delete reply note from ${wish.author}`}
-                      className="rounded-full border px-2 py-1 text-[10px] font-medium cursor-pointer"
-                      style={{
-                        borderColor: "var(--border-paper)",
-                        color: "var(--rose-on-light)",
-                      }}
-                    >
-                      Delete
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-              <p
-                className="mt-2 text-base leading-relaxed"
-                style={{ fontFamily: "var(--font-hand)", color: "var(--ink-2)" }}
+          {allWishes.map((wish, index) => {
+            const stationery = STATIONERY_PALETTE[index % STATIONERY_PALETTE.length];
+            return (
+              <article
+                key={wish.id}
+                className="rounded-2xl border p-4"
+                style={{
+                  background: stationery.background,
+                  borderColor: stationery.border,
+                  boxShadow: "0 8px 18px rgba(56,22,18,0.12)",
+                }}
               >
-                &ldquo;{wish.message}&rdquo;
-              </p>
-            </article>
-          ))}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span>{wish.mood || "💌"}</span>
+                    <span
+                      className="text-sm font-semibold"
+                      style={{ color: "var(--ink-on-light)" }}
+                    >
+                      {wish.author}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px]" style={{ color: "var(--muted)" }}>
+                      {wish.createdAt}
+                    </span>
+                    {localWishIds.has(wish.id) ? (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteWish(wish.id)}
+                        aria-label={`Delete reply note from ${wish.author}`}
+                        className="rounded-full border px-2 py-1 text-[10px] font-medium cursor-pointer"
+                        style={{
+                          borderColor: "var(--border-paper)",
+                          color: "var(--rose-on-light)",
+                        }}
+                      >
+                        Delete
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+                <p
+                  className="mt-2 text-base leading-relaxed"
+                  style={{ fontFamily: "var(--font-hand)", color: "var(--ink-2)" }}
+                >
+                  &ldquo;{wish.message}&rdquo;
+                </p>
+              </article>
+            );
+          })}
         </div>
       ) : null}
     </section>

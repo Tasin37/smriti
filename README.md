@@ -24,10 +24,6 @@ Share links store the complete card configuration in Vercel Blob and put only a 
 
 The stored card data is public to anyone with its share link. If Blob storage is not connected, link creation displays an error instead of copying a broken localhost URL.
 
-## Visual assets
-
-The floral background photo is by [Christina Dahl](https://unsplash.com/@chrissyvalley) and is used under the [Unsplash License](https://unsplash.com/license).
-
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More

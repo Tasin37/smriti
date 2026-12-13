@@ -160,13 +160,11 @@ export default function BirthdayExperience({ initialEncodedCard = "", initialCon
 
       <div style={activeTheme.vars} className="card-viewport paper-texture">
         <div
-          className="pointer-events-none absolute inset-0 z-[1] opacity-35"
+          className="pointer-events-none absolute inset-0 z-[1] opacity-45"
           style={{
-            backgroundImage: "url('/flower-background.jpg')",
-            backgroundPosition: "55% center",
+            backgroundImage: "url('/background.jpg')",
+            backgroundPosition: "center",
             backgroundSize: "cover",
-            maskImage: "radial-gradient(ellipse at center, transparent 18%, black 92%)",
-            WebkitMaskImage: "radial-gradient(ellipse at center, transparent 18%, black 92%)",
           }}
           aria-hidden="true"
         />
@@ -230,7 +228,9 @@ export default function BirthdayExperience({ initialEncodedCard = "", initialCon
               className="pointer-events-auto rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm shadow-xs transition-colors cursor-pointer"
               style={{
                 borderColor: "var(--border-paper)",
-                backgroundColor: musicPlaying ? "var(--rose-strong)" : "rgba(255,253,248,0.88)",
+                backgroundColor: musicPlaying
+                  ? "var(--rose-strong)"
+                  : "color-mix(in srgb, var(--section-paper) 88%, transparent)",
                 color: musicPlaying ? "#ffffff" : "var(--ink-on-light)",
               }}
             >
@@ -244,7 +244,7 @@ export default function BirthdayExperience({ initialEncodedCard = "", initialCon
                 className="pointer-events-auto rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-sm shadow-xs cursor-pointer"
                 style={{
                   borderColor: "var(--border-paper)",
-                  backgroundColor: "rgba(255,253,248,0.88)",
+                  backgroundColor: "color-mix(in srgb, var(--section-paper) 88%, transparent)",
                   color: "var(--ink-on-light)",
                 }}
               >
@@ -271,7 +271,7 @@ export default function BirthdayExperience({ initialEncodedCard = "", initialCon
               className="pointer-events-auto max-w-[260px] rounded-full border px-3 py-1 text-[10px] font-medium shadow-xs cursor-pointer"
               style={{
                 borderColor: "var(--rose)",
-                backgroundColor: "rgba(255,253,248,0.95)",
+                backgroundColor: "color-mix(in srgb, var(--section-paper) 95%, transparent)",
                 color: "var(--rose)",
               }}
             >
@@ -319,7 +319,7 @@ export default function BirthdayExperience({ initialEncodedCard = "", initialCon
                 className="min-h-[42px] w-full rounded-full border px-5 py-2 text-xs font-medium cursor-pointer"
                 style={{
                   borderColor: "var(--gold)",
-                  backgroundColor: "#FFFDF8",
+                  backgroundColor: "var(--section-paper)",
                   color: "var(--ink-on-light)",
                 }}
               >
@@ -341,7 +341,7 @@ export default function BirthdayExperience({ initialEncodedCard = "", initialCon
             <div
               className="w-full max-w-[350px] rounded-xl border p-4 animate-fade-up"
               style={{
-                backgroundColor: "#FFFDF8",
+                backgroundColor: "var(--section-paper)",
                 borderColor: "var(--border-paper)",
                 boxShadow: "var(--card-shadow)",
               }}

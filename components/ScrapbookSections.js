@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { STATIONERY_PALETTE } from "@/lib/stationeryPalette";
 import {
   BouquetSVG,
   ClothespinSVG,
@@ -45,6 +46,36 @@ function ScrollHint({ targetId, label = "Scroll down" }) {
   );
 }
 
+function ChapterHeader({ chapter, title, subtitle }) {
+  return (
+    <header className="mb-7 text-center">
+      <div className="mb-2 flex items-center justify-center gap-2">
+        <span className="h-px w-7" style={{ backgroundColor: "var(--gold)", opacity: 0.65 }} />
+        <p className="text-[10px] uppercase tracking-[0.26em]" style={{ color: "var(--gold)" }}>
+          Chapter {chapter}
+        </p>
+        <span className="h-px w-7" style={{ backgroundColor: "var(--gold)", opacity: 0.65 }} />
+      </div>
+      <h2
+        className="text-3xl font-medium"
+        style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
+      >
+        {title}
+      </h2>
+      {subtitle ? (
+        <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
+          {subtitle}
+        </p>
+      ) : null}
+      <div className="mx-auto mt-3 flex w-16 items-center gap-2" aria-hidden="true">
+        <span className="h-px flex-1" style={{ backgroundColor: "var(--border-paper)" }} />
+        <span className="h-1.5 w-1.5 rotate-45" style={{ backgroundColor: "var(--rose)" }} />
+        <span className="h-px flex-1" style={{ backgroundColor: "var(--border-paper)" }} />
+      </div>
+    </header>
+  );
+}
+
 /** Section 1: Title Page with archival double-line filigree frame */
 export function TitleSection({ config }) {
   return (
@@ -64,9 +95,6 @@ export function TitleSection({ config }) {
       <div className="relative z-10 flex w-full items-start justify-between">
         <div className="-ml-1 -mt-1 -rotate-6">
           <RibbonBowSVG className="w-24 h-16 drop-shadow-xs" />
-        </div>
-        <div className="rotate-6">
-          <PostageStampSVG label={config.formattedDate} className="w-18 h-22 drop-shadow-xs" />
         </div>
       </div>
 
@@ -129,20 +157,11 @@ export function TitleSection({ config }) {
 export function MemoriesSection({ config, onSelectPhoto }) {
   return (
     <section id="sec-memories" className="px-5 py-12">
-      <header className="mb-7 text-center">
-        <p className="text-[10px] uppercase tracking-[0.26em]" style={{ color: "var(--gold)" }}>
-          Chapter I
-        </p>
-        <h2
-          className="mt-1 text-3xl font-medium"
-          style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
-        >
-          Memory Pages
-        </h2>
-        <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-          Tap any photo to see it up close
-        </p>
-      </header>
+      <ChapterHeader
+        chapter="I"
+        title="Memory Pages"
+        subtitle="Tap a photograph to revisit the moment"
+      />
 
       {/* Staggered Scrapbook Spread */}
       {config.polaroids?.length ? (
@@ -151,76 +170,79 @@ export function MemoriesSection({ config, onSelectPhoto }) {
             config.polaroids.length === 1 ? "grid-cols-1 max-w-[205px] mx-auto" : "grid-cols-2"
           }`}
         >
-          {config.polaroids.map((item, idx) => (
-            <button
-              key={item.id || idx}
-              type="button"
-              onClick={() => onSelectPhoto(item)}
-              style={{
-                backgroundColor: "#FFFDF8",
-                borderColor: "var(--border-paper)",
-                transform: `rotate(${item.rotation ?? (idx % 2 === 0 ? -3 : 2.5)}deg)`,
-                boxShadow: "var(--card-shadow)",
-              }}
-              className={`group relative flex flex-col rounded-sm border p-2 pb-3 text-left transition-transform duration-300 hover:z-10 hover:rotate-0 active:scale-95 focus:outline-none cursor-pointer ${
-                config.polaroids.length > 1 && idx % 2 === 1 ? "mt-6" : ""
-              }`}
-            >
-              {idx === 0 ? (
-                <div className="pointer-events-none absolute -top-4 left-3 z-10 -rotate-12">
-                  <PaperclipSVG className="w-5 h-9" />
-                </div>
-              ) : (
-                <div className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-3">
-                  <WashiTapeSVG
-                    variant={idx % 2 === 0 ? "rose" : "gold"}
-                    className="w-14 h-4"
-                  />
-                </div>
-              )}
-
-              <div
-                className="relative aspect-[4/3] w-full overflow-hidden border"
-                style={{ borderColor: "var(--border-paper)" }}
+          {config.polaroids.map((item, idx) => {
+            const stationery = STATIONERY_PALETTE[idx % STATIONERY_PALETTE.length];
+            return (
+              <button
+                key={item.id || idx}
+                type="button"
+                onClick={() => onSelectPhoto(item)}
+                style={{
+                  background: stationery.background,
+                  borderColor: stationery.border,
+                  transform: `rotate(${item.rotation ?? (idx % 2 === 0 ? -3 : 2.5)}deg)`,
+                  boxShadow: "0 10px 24px rgba(56,22,18,0.16), 0 2px 5px rgba(56,22,18,0.1)",
+                }}
+                className={`group relative flex flex-col rounded-sm border p-2 pb-3 text-left transition-transform duration-300 hover:z-10 hover:rotate-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] cursor-pointer ${
+                  config.polaroids.length > 1 && idx % 2 === 1 ? "mt-6" : ""
+                }`}
               >
-                {item.imageUrl ? (
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.title}
-                    fill
-                    unoptimized
-                    className="object-cover"
-                  />
+                {idx === 0 ? (
+                  <div className="pointer-events-none absolute -top-4 left-3 z-10 -rotate-12">
+                    <PaperclipSVG className="w-5 h-9" />
+                  </div>
                 ) : (
-                  <PolaroidIllustrationSVG type={item.illustration} />
+                  <div className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-3">
+                    <WashiTapeSVG
+                      variant={idx % 2 === 0 ? "rose" : "gold"}
+                      className="w-14 h-4"
+                    />
+                  </div>
                 )}
-                <div
-                  className="pointer-events-none absolute inset-0"
-                  style={{ boxShadow: "inset 0 0 12px rgba(40,15,10,0.16)" }}
-                />
-              </div>
 
-              <div className="mt-2 flex items-end justify-between gap-1 px-0.5">
-                <div className="min-w-0">
-                  <p
-                    className="truncate text-sm leading-snug"
-                    style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
-                  >
-                    {item.title}
-                  </p>
-                  <p className="text-[10px]" style={{ color: "var(--muted)" }}>
-                    {item.date}
-                  </p>
-                </div>
-                <span
-                  className="font-mono text-[9px] opacity-50"
-                  style={{ color: "var(--muted)" }}
+                <div
+                  className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] border"
+                  style={{ borderColor: "var(--border-paper)" }}
                 >
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-              </div>
-            </button>
-          ))}
+                  {item.imageUrl ? (
+                    <Image
+                      src={item.imageUrl}
+                      alt={item.title}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  ) : (
+                    <PolaroidIllustrationSVG type={item.illustration} />
+                  )}
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{ boxShadow: "inset 0 0 12px rgba(40,15,10,0.16)" }}
+                  />
+                </div>
+
+                <div className="mt-2 flex items-end justify-between gap-1 px-0.5">
+                  <div className="min-w-0">
+                    <p
+                      className="truncate text-sm leading-snug"
+                      style={{ fontFamily: "var(--font-hand)", color: "var(--ink-on-light)" }}
+                    >
+                      {item.title}
+                    </p>
+                    <p className="text-[10px]" style={{ color: "var(--muted)" }}>
+                      {item.date}
+                    </p>
+                  </div>
+                  <span
+                    className="font-mono text-[9px] opacity-50"
+                    style={{ color: "var(--muted)" }}
+                  >
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       ) : null}
 
@@ -229,12 +251,13 @@ export function MemoriesSection({ config, onSelectPhoto }) {
         <div
           className="relative mx-auto mt-10 flex max-w-[290px] items-center justify-between gap-3 overflow-hidden rounded-2xl border px-4 py-3.5 shadow-sm"
           style={{
-            backgroundColor: "#FFFDF8",
-            borderColor: "var(--border-paper)",
-            boxShadow: "var(--card-shadow)",
+            background:
+              "linear-gradient(135deg, color-mix(in srgb, var(--rose) 12%, var(--section-paper)) 0%, color-mix(in srgb, var(--gold) 10%, var(--section-paper-2)) 52%, color-mix(in srgb, var(--ink-2) 8%, var(--section-paper)) 100%)",
+            borderColor: "color-mix(in srgb, var(--gold) 40%, var(--section-paper))",
+            boxShadow: "0 10px 24px rgba(56,22,18,0.14)",
           }}
         >
-          <PostageStampSVG label={config.formattedDate} className="w-12 h-14 shrink-0" />
+          <PostageStampSVG className="w-12 h-14 shrink-0" />
           <div className="text-left flex-1">
             <p
               className="text-3xl font-semibold leading-none"
@@ -308,17 +331,7 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
 
   return (
     <section id="sec-letters" className="px-5 py-12">
-      <header className="mb-6 text-center">
-        <p className="text-[10px] uppercase tracking-[0.26em]" style={{ color: "var(--gold)" }}>
-          Chapter II
-        </p>
-        <h2
-          className="mt-1 text-3xl font-medium"
-          style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
-        >
-          {config.letter.heading}
-        </h2>
-      </header>
+      <ChapterHeader chapter="II" title={config.letter.heading} />
 
       {/* Interactive Sealed Envelope -> Unfolded Letter Sheet */}
       {sealState !== "opened" ? (
@@ -326,8 +339,9 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
           <div
             className="relative mx-auto w-full overflow-hidden rounded-2xl border px-6 py-12"
             style={{
-              backgroundColor: "var(--paper-2)",
-              borderColor: "var(--border-paper)",
+              background:
+                "linear-gradient(145deg, color-mix(in srgb, var(--rose) 13%, var(--section-paper)) 0%, color-mix(in srgb, var(--gold) 9%, var(--section-paper-2)) 58%, color-mix(in srgb, var(--ink-2) 7%, var(--section-paper)) 100%)",
+              borderColor: "color-mix(in srgb, var(--rose) 35%, var(--section-paper))",
               boxShadow: "var(--card-shadow)",
             }}
           >
@@ -347,7 +361,7 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-28 transition-transform duration-500 origin-top"
               style={{
-                backgroundColor: "#E4D3B6",
+                backgroundColor: "color-mix(in srgb, var(--rose) 18%, var(--section-paper-2))",
                 clipPath: "polygon(0 0, 100% 0, 50% 100%)",
                 transform: sealState === "breaking" ? "rotateX(140deg)" : "rotateX(0deg)",
                 opacity: 0.92,
@@ -359,7 +373,7 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
                 type="button"
                 onClick={handleBreakSeal}
                 aria-label={config.letter.sealHint}
-                className="group flex flex-col items-center gap-3 focus:outline-none cursor-pointer"
+                className="group flex flex-col items-center gap-3 rounded-xl px-5 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold)] cursor-pointer"
               >
                 {sealState === "sealed" ? (
                   <span className="transition-transform duration-300 group-hover:scale-110 group-active:scale-95">
@@ -392,6 +406,7 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
         <article
           className="stationery-ruled relative rounded-2xl border px-6 py-8 animate-fade-up"
           style={{
+            backgroundColor: "var(--section-paper)",
             borderColor: "var(--border-paper)",
             boxShadow: "var(--card-shadow)",
           }}
@@ -481,24 +496,25 @@ export function LettersSection({ config, onSelectMiniEnvelope }) {
           >
             {config.openWhenEnvelopes.map((env, idx) => {
               const angles = [-3, 1.5, 3.5, -2, 2.5, -1.5];
+              const stationery = STATIONERY_PALETTE[idx % STATIONERY_PALETTE.length];
               return (
                 <button
                   key={env.id || idx}
                   type="button"
                   onClick={() => onSelectMiniEnvelope(env)}
                   style={{
-                    backgroundColor: "var(--paper-2)",
-                    borderColor: "var(--border-paper)",
+                    background: stationery.background,
+                    borderColor: stationery.border,
                     transform: `rotate(${angles[idx % angles.length]}deg)`,
                     boxShadow: "var(--card-shadow)",
                   }}
-                  className="relative flex flex-col items-center justify-between overflow-hidden rounded-xl border px-2 pt-5 pb-3.5 text-center transition-transform hover:rotate-0 active:scale-95 cursor-pointer"
+                  className="relative flex flex-col items-center justify-between overflow-hidden rounded-xl border px-2 pt-5 pb-3.5 text-center transition-transform hover:-translate-y-1 hover:rotate-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] cursor-pointer"
                 >
                   {/* Mini envelope flap */}
                   <div
                     className="pointer-events-none absolute inset-x-0 top-0 h-7"
                     style={{
-                      backgroundColor: "#E4D3B6",
+                      backgroundColor: stationery.flap,
                       clipPath: "polygon(0 0, 100% 0, 50% 100%)",
                     }}
                   />
@@ -546,6 +562,7 @@ export function HangingNotesSection({ notes = [] }) {
       >
         {rowNotes.map((note, idx) => {
           const isSelected = activeId === note.id;
+          const stationery = STATIONERY_PALETTE[(rowIndex * 2 + idx) % STATIONERY_PALETTE.length];
           return (
             <button
               key={note.id || idx}
@@ -553,11 +570,11 @@ export function HangingNotesSection({ notes = [] }) {
               onClick={() => setActiveId(isSelected ? null : note.id)}
               style={{
                 animationDelay: `${idx * 0.45}s`,
-                backgroundColor: "#FFFDF8",
-                borderColor: isSelected ? "var(--rose)" : "var(--border-paper)",
-                boxShadow: "var(--card-shadow)",
+                background: stationery.background,
+                borderColor: isSelected ? "var(--rose)" : stationery.border,
+                boxShadow: "0 10px 22px rgba(56,22,18,0.14), 0 2px 5px rgba(56,22,18,0.09)",
               }}
-              className="animate-sway gift-tag-shape relative flex flex-col items-center border px-3.5 pt-7 pb-4 text-center transition-all active:scale-95 cursor-pointer"
+              className="animate-sway gift-tag-shape relative flex flex-col items-center border px-3.5 pt-7 pb-4 text-center transition-all hover:-translate-y-1 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] cursor-pointer"
             >
               {/* Clothespin + eyelet hole */}
               <div className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 z-10">
@@ -588,20 +605,11 @@ export function HangingNotesSection({ notes = [] }) {
 
   return (
     <section id="sec-notes" className="px-5 py-12">
-      <header className="mb-6 text-center">
-        <p className="text-[10px] uppercase tracking-[0.26em]" style={{ color: "var(--gold)" }}>
-          Chapter III
-        </p>
-        <h2
-          className="mt-1 text-3xl font-medium"
-          style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
-        >
-          Little Notes
-        </h2>
-        <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-          Wishes for this year — tap to sway
-        </p>
-      </header>
+      <ChapterHeader
+        chapter="III"
+        title="Little Notes"
+        subtitle="Wishes for this year — tap a note to read"
+      />
 
       <div className="space-y-8">
         {rows.map((rowNotes, idx) => renderRow(rowNotes, idx))}
@@ -625,20 +633,7 @@ export function GiftsSection({ tickets = [], onReveal }) {
 
   return (
     <section id="sec-gifts" className="px-5 py-12">
-      <header className="mb-6 text-center">
-        <p className="text-[10px] uppercase tracking-[0.26em]" style={{ color: "var(--gold)" }}>
-          Chapter IV
-        </p>
-        <h2
-          className="mt-1 text-3xl font-medium"
-          style={{ fontFamily: "var(--font-display)", color: "var(--ink)" }}
-        >
-          Gifts
-        </h2>
-        <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-          Tap the sticker to peel &amp; reveal
-        </p>
-      </header>
+      <ChapterHeader chapter="IV" title="Gifts" subtitle="Lift the seal to reveal a little surprise" />
 
       <div className="space-y-5">
         {tickets.map((ticket, idx) => {
@@ -649,9 +644,9 @@ export function GiftsSection({ tickets = [], onReveal }) {
               key={id}
               className="ticket-notches relative overflow-hidden rounded-2xl border px-7 py-6"
               style={{
-                backgroundColor: "#FFFDF8",
-                borderColor: "var(--gold)",
-                boxShadow: "var(--card-shadow)",
+                background: STATIONERY_PALETTE[idx % STATIONERY_PALETTE.length].background,
+                borderColor: STATIONERY_PALETTE[idx % STATIONERY_PALETTE.length].border,
+                boxShadow: "0 12px 26px rgba(56,22,18,0.16), 0 3px 7px rgba(56,22,18,0.1)",
               }}
             >
               <div
@@ -685,26 +680,36 @@ export function GiftsSection({ tickets = [], onReveal }) {
                 type="button"
                 onClick={() => handlePeel(id)}
                 aria-label={`Reveal ${ticket.title}`}
-                className={`group absolute inset-0 z-20 flex items-center justify-center transition-all duration-700 cursor-pointer ${
+                className={`group absolute inset-0 z-20 flex items-center justify-center transition-all duration-700 focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-[var(--gold)] cursor-pointer ${
                   isPeeled
                     ? "pointer-events-none translate-x-full rotate-12 opacity-0"
                     : "opacity-100"
                 }`}
                 style={{
-                  background: "linear-gradient(135deg, var(--rose) 0%, #681222 100%)",
+                  background:
+                    "radial-gradient(circle at 16% 50%, rgba(255,255,255,0.08), transparent 22%), linear-gradient(135deg, var(--rose-strong) 0%, color-mix(in srgb, var(--rose-strong) 65%, var(--ink-on-light)) 100%)",
                 }}
               >
                 <span
-                  className="rounded-full border border-white/40 bg-white/12 px-5 py-2 text-sm font-medium text-white shadow-sm transition-transform group-hover:scale-105"
-                  style={{ fontFamily: "var(--font-hand)" }}
-                >
-                  {ticket.stickerText || "Peel to reveal →"}
+                  className="pointer-events-none absolute inset-2.5 rounded-xl border border-dashed border-white/25"
+                  aria-hidden="true"
+                />
+                <span className="flex flex-col items-center gap-2">
+                  <span className="text-[9px] uppercase tracking-[0.28em] text-white/70">
+                    A birthday surprise
+                  </span>
+                  <span
+                    className="rounded-full border border-white/45 bg-white/10 px-5 py-2 text-sm font-medium text-white shadow-sm transition-transform group-hover:scale-105"
+                    style={{ fontFamily: "var(--font-hand)" }}
+                  >
+                    {ticket.stickerText || "Peel to reveal →"}
+                  </span>
                 </span>
                 {/* Curled corner fold visual */}
                 <span
                   className="pointer-events-none absolute right-0 bottom-0 h-7 w-7"
                   style={{
-                    background: "linear-gradient(225deg, #f6eddc 48%, rgba(0,0,0,0.28) 50%, transparent 52%)",
+                    background: "linear-gradient(225deg, var(--section-paper) 48%, rgba(0,0,0,0.28) 50%, transparent 52%)",
                   }}
                 />
               </button>

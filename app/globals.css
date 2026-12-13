@@ -104,14 +104,20 @@
 }
 
 .stationery-ruled {
-  background-color: #fffcf5;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 31px,
-    rgba(168, 130, 58, 0.18) 31px,
-    rgba(168, 130, 58, 0.18) 32px
-  );
+  background-color: var(--section-paper);
+  background-image:
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--rose) 8%, transparent),
+      transparent 45%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      color-mix(in srgb, var(--gold) 18%, transparent) 31px,
+      color-mix(in srgb, var(--gold) 18%, transparent) 32px
+    );
   background-position: 0 14px;
 }
 
