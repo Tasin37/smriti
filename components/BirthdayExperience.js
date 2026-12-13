@@ -159,6 +159,18 @@ export default function BirthdayExperience({ initialEncodedCard = "", initialCon
       <ConfettiBurst active={showConfetti} />
 
       <div style={activeTheme.vars} className="card-viewport paper-texture">
+        <div
+          className="pointer-events-none absolute inset-0 z-[1] opacity-35"
+          style={{
+            backgroundImage: "url('/flower-background.jpg')",
+            backgroundPosition: "55% center",
+            backgroundSize: "cover",
+            maskImage: "radial-gradient(ellipse at center, transparent 18%, black 92%)",
+            WebkitMaskImage: "radial-gradient(ellipse at center, transparent 18%, black 92%)",
+          }}
+          aria-hidden="true"
+        />
+
         {/* Persistent DOM <audio> element for iOS Safari / Mobile playback */}
         <audio ref={audioRef} playsInline loop preload="auto" className="hidden" />
 
